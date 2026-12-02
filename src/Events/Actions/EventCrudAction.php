@@ -115,7 +115,8 @@ class EventCrudAction extends CrudAction
         }, ARRAY_FILTER_USE_KEY);
         // Empty: the soirée's album is only for the team
         $params['photos_password'] = trim($params['photos_password'] ?? '') ?: null;
-        // Empty: the usual place of the settings, and no Facebook event. The columns don't take NULL
+        // Empty: the usual place of the settings, no Facebook event, or a placeholder without description. The columns don't take NULL
+        $params['description'] = trim($params['description'] ?? '');
         $params['place'] = trim($params['place'] ?? '');
         $params['facebook_link'] = trim($params['facebook_link'] ?? '');
         // The prices are the settings' now: a new event no longer has its own text (old ones keep theirs)
@@ -136,9 +137,8 @@ class EventCrudAction extends CrudAction
     protected function getValidator(ServerRequestInterface $request)
     {
         $validator = parent::getValidator($request)
-            ->required('title', 'description', 'date', 'waltz_time', 'rock_time')
+            ->required('title', 'date', 'waltz_time', 'rock_time')
             ->length('title', 2, 250)
-            ->length('description', 100)
             ->length('place', null, 250)
             ->date('date')
             ->time('waltz_time')
