@@ -149,6 +149,10 @@
     cursor: pointer;
 }
 
+.password-toggle:focus {
+    background-color: transparent;
+}
+
 .password-toggle:hover {
     color: #072d55;
     background-color: rgba(7, 45, 85, 0.08);
@@ -180,6 +184,10 @@
     cursor: pointer;
 }
 
+.sidenav-close:focus {
+    background-color: transparent;
+}
+
 .sidenav-close:hover {
     background-color: rgba(0, 0, 0, 0.08);
 }
@@ -198,6 +206,11 @@
     cursor: pointer;
 }
 
+.card-reveal-trigger:focus,
+.card-reveal-close:focus {
+    background-color: transparent;
+}
+
 .card-reveal-trigger {
     margin: 14px 0;
 }
@@ -213,10 +226,10 @@
     @media (prefers-reduced-motion: no-preference) {
         @keyframes parallax-shift {
             from {
-                transform: translate3d(-50%, -18%, 0);
+                transform: translate3d(-50%, -16%, 0);
             }
             to {
-                transform: translate3d(-50%, 10%, 0);
+                transform: translate3d(-50%, 0, 0);
             }
         }
 
@@ -227,6 +240,8 @@
         .parallax-container .parallax img {
             top: 0;
             bottom: auto;
+            min-height: 120%;
+            object-fit: cover;
             animation: parallax-shift linear both;
             animation-timeline: --parallax-hero;
             animation-range: entry 0% exit 100%;
@@ -2139,10 +2154,13 @@ table tbody tr td .input-field {
 }
 
 /* Public menu: stays at the top, links as pills */
-.site nav.koamaru {
+.site > header {
     position: sticky;
     top: 0;
     z-index: 900;
+}
+
+.site nav.koamaru {
     height: 72px;
     line-height: 72px;
     box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 20px rgba(3, 41, 81, 0.25);
@@ -2189,9 +2207,13 @@ table tbody tr td .input-field {
     margin-right: 8px;
 }
 
-.site nav .sidenav-trigger, .site nav .sidenav-trigger i {
-    height: 72px;
-    line-height: 72px;
+.site nav .sidenav-trigger {
+    margin: 14px 0;
+}
+
+.site nav .sidenav-trigger i {
+    height: 44px;
+    line-height: 44px;
     margin: 0;
 }
 
@@ -2267,9 +2289,7 @@ table tbody tr td .input-field {
 
     .site nav .sidenav-trigger {
         float: right;
-        width: 56px;
-        margin: 0 -8px 0 0;
-        text-align: center;
+        margin: 14px -6px 14px 0;
     }
 
     .staff-grid {
@@ -2279,9 +2299,13 @@ table tbody tr td .input-field {
 
 /* Phones */
 @media only screen and (max-width: 600px) {
-    .site nav.koamaru, .site nav .nav-wrapper, .site nav .sidenav-trigger, .site nav .sidenav-trigger i {
+    .site nav.koamaru, .site nav .nav-wrapper {
         height: 60px;
         line-height: 60px;
+    }
+
+    .site nav .sidenav-trigger {
+        margin: 8px -6px 8px 0;
     }
 
     .site nav .brand-logo {

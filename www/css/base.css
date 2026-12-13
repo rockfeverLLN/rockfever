@@ -1805,27 +1805,46 @@ nav .nav-wrapper {
     height: 100%;
 }
 
-@media only screen and (min-width: 993px) {
-    nav .sidenav-trigger {
-        display: none;
-    }
-
-}
-
 nav .sidenav-trigger {
     float: left;
     position: relative;
     z-index: 1;
-    height: 56px;
-    margin: 0 18px;
+    width: 44px;
+    height: 44px;
+    margin: 6px 8px;
     padding: 0;
     border: none;
+    border-radius: 50%;
     background: transparent;
     color: #fff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    transition: background-color .15s;
+}
+
+nav .sidenav-trigger:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+nav .sidenav-trigger:focus {
+    background: transparent;
+}
+
+@media only screen and (min-width: 601px) {
+    nav .sidenav-trigger {
+        margin-top: 10px;
+        margin-bottom: 10px;
+    }
+
+}
+
+@media only screen and (min-width: 993px) {
+    nav .sidenav-trigger {
+        display: none;
+    }
+
 }
 
 nav .sidenav-trigger i,
@@ -1948,7 +1967,6 @@ nav .input-field label.active i {
 @media only screen and (min-width: 601px) {
     nav,
     nav .nav-wrapper i,
-    nav .sidenav-trigger,
     nav .sidenav-trigger i {
         height: 64px;
         line-height: 64px;

@@ -267,6 +267,8 @@
         trigger.setAttribute('aria-expanded', 'false');
         var closeButton = menu.querySelector('.sidenav-close');
 
+        var openedByKeyboard = false;
+
         function setOpen(open, restoreFocus) {
             menu.classList.toggle('open', open);
             overlay.classList.toggle('open', open);
@@ -281,6 +283,7 @@
 
         trigger.addEventListener('click', function (event) {
             event.preventDefault();
+            openedByKeyboard = event.detail === 0;
             setOpen(true);
             var target = closeButton || menu.querySelector('a, button');
             if (target) {
@@ -288,12 +291,12 @@
             }
         });
         if (closeButton) {
-            closeButton.addEventListener('click', function () {
-                setOpen(false, true);
+            closeButton.addEventListener('click', function (event) {
+                setOpen(false, openedByKeyboard || event.detail === 0);
             });
         }
         overlay.addEventListener('click', function () {
-            setOpen(false, true);
+            setOpen(false, openedByKeyboard);
         });
         // Tabbing out of the open menu closes it, rather than leaving focus on the page hidden behind the overlay
         menu.addEventListener('focusout', function (event) {

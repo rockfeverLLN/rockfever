@@ -28,7 +28,7 @@
 .photos-page {
     max-width: 1720px;
     margin: 0 auto;
-    padding: 0 40px;
+    padding: 0 56px;
 }
 
 /* Password */
@@ -250,7 +250,7 @@
 /* Albums (/photos) */
 
 .photos-index-header {
-    padding: 56px 0 8px;
+    padding: 64px 0 12px;
 }
 
 .photos-index-header h1 {
@@ -270,7 +270,11 @@
 }
 
 .photos-collection {
-    padding: 40px 0 8px;
+    padding: 40px 0 24px;
+}
+
+.photos-collection:last-child {
+    padding-bottom: 80px;
 }
 
 .photos-collection h2 {
@@ -575,8 +579,8 @@ nav.photos-crumbs a:hover {
 }
 
 .photos-album-note {
-    margin: 24px 0 0;
-    padding: 0 0 56px;
+    margin: 32px 0 0;
+    padding: 0 0 72px;
     font-size: 0.85rem;
     color: var(--photos-dark-muted);
     text-align: center;
@@ -611,11 +615,15 @@ nav.photos-crumbs a:hover {
 
 @media (max-width: 700px) {
     .photos-page {
-        padding: 0 16px;
+        padding: 0 20px;
     }
 
     .photos-index-header {
-        padding-top: 32px;
+        padding-top: 40px;
+    }
+
+    .photos-collection:last-child {
+        padding-bottom: 56px;
     }
 
     .photos-crumbs {
