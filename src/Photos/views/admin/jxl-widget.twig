@@ -25,7 +25,7 @@
         var text = card.querySelector('.dashboard-empty');
 
         function show(status) {
-            count.innerHTML = '';
+            count.textContent = '';
             var done = document.createElement('b');
             done.textContent = status.done;
             count.appendChild(done);

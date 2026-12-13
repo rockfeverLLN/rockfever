@@ -10,10 +10,14 @@ class PHPSession implements SessionInterface, \ArrayAccess
     private function ensureStarted()
     {
         if (session_status() == PHP_SESSION_NONE) {
+            $https = $this->isHttps();
             session_start([
+                // Over HTTPS, the __Host- prefix locks the cookie to this exact origin and path=/
+                'name' => $https ? '__Host-rockfever' : session_name(),
+                'cookie_path' => '/',
                 // Not readable by scripts, not sent over http, and not sent with forms posted from other sites
                 'cookie_httponly' => true,
-                'cookie_secure' => $this->isHttps(),
+                'cookie_secure' => $https,
                 'cookie_samesite' => 'Lax',
                 // Ignores session ids the server didn't hand out
                 'use_strict_mode' => true
@@ -28,7 +32,8 @@ class PHPSession implements SessionInterface, \ArrayAccess
      */
     private function exists() : bool
     {
-        return session_status() == PHP_SESSION_ACTIVE || isset($_COOKIE[session_name()]);
+        $name = $this->isHttps() ? '__Host-rockfever' : session_name();
+        return session_status() == PHP_SESSION_ACTIVE || isset($_COOKIE[$name]);
     }
 
     private function isHttps() : bool

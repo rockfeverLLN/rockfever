@@ -26,31 +26,80 @@
         });
     }
 
-    // Shown for 4 seconds at the top right, as Materialize's toasts were
-    function toast(html) {
+    // Shown at the top right in the top layer (popover="manual" where supported), with an explicit close button and
+    // pause-on-focus before auto-dismissal
+    function toast(text, options) {
+        options = options || {};
         var container = document.getElementById('toast-container');
         if (!container) {
             container = document.createElement('div');
             container.id = 'toast-container';
-            container.setAttribute('role', 'status');
+            container.setAttribute('role', 'region');
+            container.setAttribute('aria-label', 'Notifications');
+            if (typeof container.showPopover === 'function') {
+                container.setAttribute('popover', 'manual');
+            }
             document.body.appendChild(container);
         }
+        if (typeof container.showPopover === 'function' && !container.matches(':popover-open')) {
+            try {
+                container.showPopover();
+            } catch (e) {
+            }
+        }
         var element = document.createElement('div');
-        element.className = 'toast';
-        element.innerHTML = html;
+        element.className = 'toast' + (options.alert ? ' toast-error' : '');
+        element.setAttribute('role', options.alert ? 'alert' : 'status');
+        if (options.icon) {
+            var icon = document.createElement('i');
+            icon.className = 'material-icons left';
+            icon.setAttribute('aria-hidden', 'true');
+            icon.textContent = options.icon;
+            element.appendChild(icon);
+        }
+        var body = document.createElement('span');
+        body.className = 'toast-text';
+        body.textContent = text;
+        element.appendChild(body);
+        var close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'toast-close';
+        close.setAttribute('aria-label', 'Fermer la notification');
+        close.textContent = '×';
+        element.appendChild(close);
         container.appendChild(element);
-        setTimeout(function () {
+
+        var timer = null;
+        function dismiss() {
+            clearTimeout(timer);
+            if (element.classList.contains('closing')) {
+                return;
+            }
             element.classList.add('closing');
             setTimeout(function () {
                 element.remove();
+                if (!container.children.length && typeof container.hidePopover === 'function' && container.matches(':popover-open')) {
+                    try {
+                        container.hidePopover();
+                    } catch (e) {
+                    }
+                }
             }, 300);
-        }, 4000);
-    }
-
-    function escapeHtml(text) {
-        var div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
+        }
+        function schedule() {
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+                if (!element.matches(':focus-within')) {
+                    dismiss();
+                }
+            }, options.alert ? 6000 : 4000);
+        }
+        close.addEventListener('click', dismiss);
+        element.addEventListener('focusin', function () {
+            clearTimeout(timer);
+        });
+        element.addEventListener('focusout', schedule);
+        schedule();
     }
 
     // Lowercase, without accents or apostrophes, other signs as spaces: "Jean-Pierre O'Brién" is "jean pierre obrien"
@@ -110,9 +159,13 @@
         return total;
     }
 
-    // The name with the start of each part a typed word begins marked: "<mark>Jea</mark>n"
-    function highlight(text, tokens) {
-        return text.split(/([^\p{L}\p{N}'\u2019]+)/u).map(function (part) {
+    // The name with the start of each part a typed word begins marked with DOM nodes (no innerHTML)
+    function renderHighlight(element, text, tokens) {
+        var fragment = document.createDocumentFragment();
+        text.split(/([^\p{L}\p{N}'\u2019]+)/u).forEach(function (part) {
+            if (!part) {
+                return;
+            }
             var word = normalize(part);
             var length = 0;
             tokens.forEach(function (token) {
@@ -121,7 +174,8 @@
                 }
             });
             if (!length) {
-                return escapeHtml(part);
+                fragment.appendChild(document.createTextNode(part));
+                return;
             }
             // As many letters of the name as it took to match: "é" is one, "'" none
             var chars = Array.from(part);
@@ -129,8 +183,14 @@
             for (var count = 0; cut < chars.length && count < length; cut++) {
                 count += normalize(chars[cut]).length;
             }
-            return '<mark>' + escapeHtml(chars.slice(0, cut).join('')) + '</mark>' + escapeHtml(chars.slice(cut).join(''));
-        }).join('');
+            var mark = document.createElement('mark');
+            mark.textContent = chars.slice(0, cut).join('');
+            fragment.appendChild(mark);
+            if (cut < chars.length) {
+                fragment.appendChild(document.createTextNode(chars.slice(cut).join('')));
+            }
+        });
+        element.replaceChildren(fragment);
     }
 
     // The dancers shown, best match first, for Enter to know when there's only one
@@ -157,7 +217,7 @@
                 if (name.dataset.text === undefined) {
                     name.dataset.text = name.textContent;
                 }
-                name.innerHTML = highlight(name.dataset.text, tokens);
+                renderHighlight(name, name.dataset.text, tokens);
             });
         });
         // Sorted by score, then in the list's own order
@@ -222,13 +282,13 @@
         request.then(function (data) {
             if (data === 'OK') {
                 if (remove) {
-                    toast(escapeHtml(name) + ' supprimé de la liste');
+                    toast(name + ' supprimé de la liste');
                 }
                 loadList();
             } else {
                 // The list isn't reloaded, so the spinner would keep turning
                 loader.style.display = 'none';
-                alert('Oops');
+                toast('Une erreur est survenue, réessaie.', {alert: true});
             }
             search.value = '';
             search.focus();
@@ -262,7 +322,7 @@
             if (button) {
                 button.click();
             } else {
-                toast(escapeHtml(item.dataset.name) + ' est déjà marqué');
+                toast(item.dataset.name + ' est déjà marqué');
             }
         }
     });
@@ -279,12 +339,12 @@
             event_id: list.dataset.event
         }).then(function (data) {
             if (data === 'OK') {
-                toast('<i class="material-icons left" aria-hidden="true">check</i> ' + escapeHtml(firstname + ' ' + lastname) + ' ajouté !');
+                toast(firstname + ' ' + lastname + ' ajouté !', {icon: 'check'});
                 loadList();
             } else if (data === 'ALREADY') {
-                alert(firstname + ' ' + lastname + ' figurait déjà dans la liste');
+                toast(firstname + ' ' + lastname + ' figurait déjà dans la liste', {alert: true});
             } else {
-                alert('Oops');
+                toast('Une erreur est survenue, réessaie.', {alert: true});
             }
         });
     });

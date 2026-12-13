@@ -9,7 +9,7 @@
         <p class="crumbs"><a href="{{ path('admin.photos.index') }}">Photos</a> › {{ album.collection }}</p>
         <h1>
             {{ album.title }}
-            <a href="{{ path('photos.album', {slug: album.slug}) }}" target="_blank" class="btn-flat koamaru-text waves-effect">Voir l'album</a>
+            <a href="{{ path('photos.album', {slug: album.slug}) }}" target="_blank" rel="noopener" class="btn-flat koamaru-text waves-effect">Voir l'album</a>
         </h1>
 
         {#- Who sees it: its password, changed in the form on the right (PhotoAccess) #}
@@ -314,9 +314,16 @@
                     return;
                 }
                 var done = 0, added = 0, errors = [];
-                progress.innerHTML = '<span></span><div class="progress"><div class="determinate" style="width: 0"></div></div>';
-                var label = progress.querySelector('span');
-                var bar = progress.querySelector('.determinate');
+                progress.textContent = '';
+                var label = document.createElement('span');
+                var barWrap = document.createElement('div');
+                barWrap.className = 'progress';
+                var bar = document.createElement('div');
+                bar.className = 'determinate';
+                bar.style.width = '0';
+                barWrap.appendChild(bar);
+                progress.appendChild(label);
+                progress.appendChild(barWrap);
                 var step = function () {
                     label.textContent = 'Envoi des photos : ' + done + ' / ' + files.length;
                     bar.style.width = (100 * done / files.length) + '%';

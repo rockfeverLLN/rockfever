@@ -1,23 +1,88 @@
-{#- Puts a name on the door list of the next soirée (EventAction): only shown while its sign-up is open #}
+{#- Puts one or more names on the door list of the next soirée (EventAction): only shown while its sign-up is open #}
 {#- toolname and the tool* attributes: the form is a WebMCP tool, filled by an AI agent and sent by the visitor #}
-<form action="{{ path('event') }}" method="post" aria-label="Inscription à la soirée du {{ soiree.label|lower }}"
+{%- set maxGuests = maxGuests|default(7) %}
+{%- set submittedGuests = submitted.guests|default([]) %}
+{%- set initialCount = 1 + submittedGuests|length %}
+<form action="{{ path('event') }}" method="post" class="register-form" data-max-guests="{{ maxGuests }}"
+      aria-label="Inscription à la soirée du {{ soiree.label|lower }}"
       toolname="register_for_next_soiree"
       tooldescription="Inscrit une personne sur la liste de la soirée Rock Fever du {{ soiree.label|lower }} : l'entrée est moins chère, payée sur place. S'inscrire vaut acceptation du R.O.I. et des conditions (https://rockfever.be/legal) : ne l'utilise que si la personne l'a demandé.">
-    <label for="register-firstname" class="sr-only">Prénom</label>
-    <input type="text" id="register-firstname" name="firstname" placeholder="Prénom" class="register-input" autocomplete="given-name" required
-           toolparamdescription="Prénom de la personne à inscrire">
-    <label for="register-lastname" class="sr-only">Nom</label>
-    <input type="text" id="register-lastname" name="lastname" placeholder="Nom" class="register-input" autocomplete="family-name" required
-           toolparamdescription="Nom de famille de la personne à inscrire">
-    <br>
-    <small class="white-text">
-        En m'inscrivant à cet événement, j'accepte le
-        <a href="{{ path('legal') }}" class="underlined-link" target="_blank">R.O.I. et les conditions générales</a>
-    </small>
-    <br>
-    <button class="send-button">
-        M'inscrire à l'événement
+    <div class="register-person-fields">
+        <label for="register-firstname" class="sr-only">Prénom</label>
+        <input type="text" id="register-firstname" name="firstname" placeholder="Prénom" class="register-input"
+               autocomplete="given-name" autocapitalize="words" enterkeyhint="next" maxlength="100" required
+               value="{{ submitted.firstname|default('') }}"
+               toolparamdescription="Prénom de la personne à inscrire">
+        <label for="register-lastname" class="sr-only">Nom</label>
+        <input type="text" id="register-lastname" name="lastname" placeholder="Nom" class="register-input"
+               autocomplete="family-name" autocapitalize="words" enterkeyhint="{{ submittedGuests|length > 0 ? 'next' : 'done' }}" maxlength="100" required
+               value="{{ submitted.lastname|default('') }}"
+               toolparamdescription="Nom de famille de la personne à inscrire">
+    </div>
+
+    <div class="register-guests" data-register-guests>
+        {% for guest in submittedGuests %}
+            {% set num = loop.index %}
+            <div class="register-guest-card" role="group" aria-labelledby="register-guest-title-{{ num }}" data-register-guest>
+                <div class="register-guest-header">
+                    <span class="register-guest-title" id="register-guest-title-{{ num }}" data-guest-title>Ami·e {{ num }}</span>
+                    <button type="button" class="register-guest-remove" data-register-remove aria-label="Retirer l’ami·e {{ num }}">
+                        <i class="mdi mdi-close" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="register-person-fields">
+                    <label for="register-guest-firstname-{{ num }}" class="sr-only" data-guest-firstname-label>Prénom de l’ami·e {{ num }}</label>
+                    <input type="text" id="register-guest-firstname-{{ num }}" name="guests[{{ loop.index0 }}][firstname]"
+                           placeholder="Prénom" class="register-input" autocomplete="off" autocapitalize="words"
+                           enterkeyhint="next" maxlength="100" required value="{{ guest.firstname }}" data-guest-firstname>
+                    <label for="register-guest-lastname-{{ num }}" class="sr-only" data-guest-lastname-label>Nom de l’ami·e {{ num }}</label>
+                    <input type="text" id="register-guest-lastname-{{ num }}" name="guests[{{ loop.index0 }}][lastname]"
+                           placeholder="Nom" class="register-input" autocomplete="off" autocapitalize="words"
+                           enterkeyhint="{{ loop.last ? 'done' : 'next' }}" maxlength="100" required value="{{ guest.lastname }}" data-guest-lastname>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="register-add-wrap" hidden data-register-add-wrap>
+        <button type="button" class="register-add-button" data-register-add>
+            <i class="mdi mdi-plus" aria-hidden="true"></i>
+            <span>Ajouter un·e ami·e</span>
+        </button>
+        <p class="register-limit-note" hidden data-register-limit-note>
+            Maximum {{ maxGuests + 1 }} personnes par inscription
+        </p>
+    </div>
+
+    <p class="register-legal">
+        <small class="white-text">
+            <span data-register-legal-prefix>{% if initialCount > 1 %}En nous inscrivant à cet événement, nous acceptons{% else %}En m’inscrivant à cet événement, j’accepte{% endif %}</span> le
+            <a href="{{ path('legal') }}" class="underlined-link" target="_blank" rel="noopener">R.O.I. et les conditions générales</a>
+        </small>
+    </p>
+
+    <button class="send-button" type="submit">
+        <span data-register-submit-label>{% if initialCount > 1 %}Inscrire {{ initialCount }} personnes{% else %}M’inscrire à l’événement{% endif %}</span>
         <i class="mdi mdi-send right" aria-hidden="true"></i>
     </button>
     {{ include('honeypot.twig', {id: 'register'}) }}
+
+    <template data-register-guest-template>
+        <div class="register-guest-card" role="group" data-register-guest>
+            <div class="register-guest-header">
+                <span class="register-guest-title" data-guest-title>Ami·e 1</span>
+                <button type="button" class="register-guest-remove" data-register-remove aria-label="Retirer cette personne">
+                    <i class="mdi mdi-close" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="register-person-fields">
+                <label class="sr-only" data-guest-firstname-label>Prénom</label>
+                <input type="text" placeholder="Prénom" class="register-input" autocomplete="off" autocapitalize="words"
+                       enterkeyhint="next" maxlength="100" required data-guest-firstname>
+                <label class="sr-only" data-guest-lastname-label>Nom</label>
+                <input type="text" placeholder="Nom" class="register-input" autocomplete="off" autocapitalize="words"
+                       enterkeyhint="done" maxlength="100" required data-guest-lastname>
+            </div>
+        </div>
+    </template>
 </form>

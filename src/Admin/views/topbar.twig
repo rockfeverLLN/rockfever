@@ -1,9 +1,10 @@
+<header>
 <nav class="koamaru admin-nav" aria-label="Menu principal">
     <div class="nav-wrapper container">
         <a href="{{ path(isPhotographer() ? 'admin.photos.index' : 'admin.dashboard') }}" class="brand-logo">Administration</a>
-        <a href="#" data-target="sidenav" class="sidenav-trigger" aria-label="Menu" aria-controls="sidenav">
-            <i class="material-icons" aria-hidden="true">menu</i>
-        </a>
+        <button type="button" data-target="sidenav" class="sidenav-trigger" aria-label="Menu" aria-controls="sidenav">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
+        </button>
         <ul class="right hide-on-med-and-down">
             {#- The photographers' login only opens the photos (App\Photos\PhotographerMiddleware) #}
             {% if isPhotographer() %}
@@ -29,10 +30,16 @@
         </ul>
     </div>
 </nav>
+</header>
 
 {#- A div with the role, not a <nav>: base.css styles every nav as the top bar #}
 <div role="navigation" aria-label="Menu mobile">
     <ul class="sidenav" id="sidenav">
+        <li class="sidenav-header">
+            <button type="button" class="sidenav-close" aria-label="Fermer le menu">
+                <i class="mdi mdi-close" aria-hidden="true"></i>
+            </button>
+        </li>
         {% if not isPhotographer() %}
         <li class="{{ isSubPath('admin.dashboard') ? 'active' }}"><a href="{{ path('admin.dashboard') }}">Tableau de bord</a></li>
         {% if isAdmin() %}

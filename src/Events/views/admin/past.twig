@@ -16,10 +16,10 @@
             {% endfor %}
             par page
         </p>
-        <ul class="collapsible" style="box-shadow: none; border: none">
+        <div class="collapsible events-accordion" style="box-shadow: none; border: none">
             {% for event in items %}
-                <li>
-                    <div class="collapsible-header" style="position: relative;">
+                <details name="events-accordion">
+                    <summary class="collapsible-header" style="position: relative;">
                         <i class="material-icons" aria-hidden="true">event</i>{{ event.date | dateToText }}
                         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                         <strong>{{ event.title }}</strong>
@@ -28,15 +28,15 @@
                             <strong>{{ event.participantsCount }}</strong>
                             participants
                         </div>
-                    </div>
+                    </summary>
                     <div class="collapsible-body">
                         {% include '@events/admin/actions.twig' %}
                     </div>
-                </li>
+                </details>
             {% else %}
-                <li><p>Aucun événement passé.</p></li>
+                <p>Aucun événement passé.</p>
             {% endfor %}
-        </ul>
+        </div>
         {{ paginate(items, 'admin.events.past', {}, perPage == choices|first ? {} : {n: perPage}) }}
     </div>
 {% endblock %}

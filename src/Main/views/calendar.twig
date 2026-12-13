@@ -7,7 +7,6 @@
 {% block canonical_path %}/calendrier{% endblock %}
 
 {% block head %}
-    <link rel="preload" as="image" href="{{ __DIR__ }}/images/body/bg.jxl" type="image/jxl" fetchpriority="high"/>
     {% include '@main/soireesJsonLd.twig' with {soirees: semesters|reduce((all, soirees) => all|merge(soirees), [])} %}
 {% endblock %}
 

@@ -7,7 +7,6 @@
 {#- A form for the dancers, linked from the menu: not a page to land on from a search #}
 {% block head %}
     <meta name="robots" content="noindex, follow"/>
-    <link rel="preload" as="image" href="{{ __DIR__ }}/images/body/bg.jxl" type="image/jxl" fetchpriority="high"/>
 {% endblock %}
 
 {% block body %}
@@ -24,7 +23,7 @@
         </div>
     </div>
     <div class="parallax">
-        <picture><source srcset="{{ __DIR__ }}/images/body/bg.jxl" type="image/jxl"><img src="{{ __DIR__ }}/images/body/bg.webp" alt="Blue background" width="1412" height="793" fetchpriority="high"></picture>
+        <picture><source srcset="{{ __DIR__ }}/images/body/bg.jxl" type="image/jxl"><img src="{{ __DIR__ }}/images/body/bg.webp" alt="" width="1412" height="793" fetchpriority="high"></picture>
     </div>
 </div>
 

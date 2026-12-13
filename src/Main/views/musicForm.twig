@@ -2,10 +2,10 @@
 <form action="{{ path('music') }}" method="post" toolname="suggest_song"
       tooldescription="Propose à l'équipe du Rock Fever une musique à passer pendant les soirées rock.">
     <label for="music-title" class="sr-only">Titre de la musique</label>
-    <input type="text" id="music-title" name="title" placeholder="Titre de la musique" class="register-input" required
+    <input type="text" id="music-title" name="title" placeholder="Titre de la musique" class="register-input" enterkeyhint="next" required
            toolparamdescription="Titre du morceau">
     <label for="music-artist" class="sr-only">Artiste</label>
-    <input type="text" id="music-artist" name="artist" placeholder="Artiste" class="register-input" required
+    <input type="text" id="music-artist" name="artist" placeholder="Artiste" class="register-input" enterkeyhint="send" required
            toolparamdescription="Artiste ou groupe qui interprète le morceau">
     <br>
     <button class="send-button">

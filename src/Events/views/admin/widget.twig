@@ -74,7 +74,7 @@
             {% endif %}
             {% if nextEvent.facebookLink %}
             <li>
-                <b><a href="{{ nextEvent.facebookLink | default('#') }}" target="_blank" class="underlined-link">Lien vers l'évènement facebook<span class="sr-only"> (nouvel onglet)</span></a></b>
+                <b><a href="{{ nextEvent.facebookLink | default('#') }}" target="_blank" rel="noopener" class="underlined-link">Lien vers l'évènement facebook<span class="sr-only"> (nouvel onglet)</span></a></b>
             </li>
             {% endif %}
         </ul>
@@ -113,8 +113,9 @@
     </section>
 </div>
 
-<script nonce="{{ csp_nonce }}" src="{{ cdn('chart.js', 'dist/chart.umd.min.js') }}"></script>
+<script defer nonce="{{ csp_nonce }}" src="{{ cdn('chart.js', 'dist/chart.umd.min.js') }}" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script nonce="{{ csp_nonce }}">
+document.addEventListener('DOMContentLoaded', function () {
     // Text and grid in the colors of the admin's theme (admin-dark.css), and again when its button switches it
     var colors = function (dark) {
         return {text: dark ? '#9aa7b4' : '#52606d', line: dark ? '#2d3640' : '#e3e8ef'};
@@ -212,4 +213,5 @@
         scales.x.border.color = scales.y.border.color = scales.y.grid.color = theme.line;
         chart.update();
     });
+});
 </script>

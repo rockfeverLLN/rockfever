@@ -12,12 +12,12 @@
 
 {% block body %}
     <div class="photos-page">
-        {#- A div with the role, not a <nav>: base.css styles every nav as the top bar #}
-        <div class="photos-crumbs" role="navigation" aria-label="Fil d'Ariane">
-            <a href="{{ path('photos') }}#{{ album.collectionSlug }}">{{ album.collection }}</a>
-            <span aria-hidden="true">&gt;</span>
-            <span aria-current="page">{{ album.title }}</span>
-        </div>
+        <nav class="photos-crumbs" aria-label="Fil d'Ariane">
+            <ol>
+                <li><a href="{{ path('photos') }}#{{ album.collectionSlug }}">{{ album.collection }}</a></li>
+                <li><a href="{{ path('photos.album', {slug: album.slug}) }}" aria-current="page">{{ album.title }}</a></li>
+            </ol>
+        </nav>
 
         <header class="photos-album-header">
             <div>

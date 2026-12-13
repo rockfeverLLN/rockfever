@@ -24,9 +24,9 @@
                         <div class="card card-statistics green white-text">
                             <i class="material-icons stat-back activator" aria-hidden="true">done</i>
                             <span class="activator stat">{{ here + vip + improvised }}</span>
-                            <p class="activator" aria-label="Personnes présentes : voir les pourcentages">Personnes présentes</p>
+                            <button type="button" class="activator card-reveal-trigger" aria-expanded="false" aria-label="Personnes présentes : voir les pourcentages">Personnes présentes</button>
                             <div class="card-reveal green" style="overflow: hidden">
-                                <span class="card-title" aria-label="Fermer les pourcentages">Pourcentages <i class="material-icons right" aria-hidden="true">close</i></span>
+                                <button type="button" class="card-title card-reveal-close" aria-label="Fermer les pourcentages">Pourcentages <i class="material-icons right" aria-hidden="true">close</i></button>
                                 <p style="margin-top: 3px">
                                     {% if (vip+here+improvised) == 0 %}
                                         0 % pré-inscrits <br>
@@ -46,9 +46,9 @@
                         <div class="card card-statistics koamaru white-text">
                             <i class="material-icons stat-back activator" aria-hidden="true">attach_money</i>
                             <span class="stat activator">{{ improvised * 3 + here * 2 }}<span class="sr-only"> €</span></span>
-                            <p class="activator" aria-label="Revenus estimés : voir les détails">Revenus estimés</p>
+                            <button type="button" class="activator card-reveal-trigger" aria-expanded="false" aria-label="Revenus estimés : voir les détails">Revenus estimés</button>
                             <div class="card-reveal koamaru" style="overflow: hidden">
-                                <span class="card-title" aria-label="Fermer les détails">Détails <i class="material-icons right" aria-hidden="true">close</i></span>
+                                <button type="button" class="card-title card-reveal-close" aria-label="Fermer les détails">Détails <i class="material-icons right" aria-hidden="true">close</i></button>
                                 <p style="margin-top: 3px">
                                     {{ here * 2 }} € pré-inscrits <br>
                                     {{ improvised * 3 }} € improvistes
@@ -129,8 +129,9 @@
 {% endblock %}
 
 {% block js %}
-    <script nonce="{{ csp_nonce }}" src="{{ cdn('chart.js', 'dist/chart.umd.min.js') }}"></script>
+    <script defer nonce="{{ csp_nonce }}" src="{{ cdn('chart.js', 'dist/chart.umd.min.js') }}" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script nonce="{{ csp_nonce }}">
+        document.addEventListener('DOMContentLoaded', function () {
         // Text and grid in the colors of the admin's theme (admin-dark.css)
         if (document.documentElement.getAttribute('data-theme') === 'dark') {
             Chart.defaults.color = '#9aa7b4';
@@ -183,6 +184,7 @@
                     }
                 }
             }
+        });
         });
     </script>
 {% endblock %}

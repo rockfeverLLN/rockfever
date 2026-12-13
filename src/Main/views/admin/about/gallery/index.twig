@@ -22,12 +22,12 @@
         </div>
     </div>
     <div class="fixed-action-btn">
-        <a href="#upload-modal" class="btn-floating btn-large koamaru modal-trigger" aria-label="Ajouter une image" title="Ajouter une image">
+        <button type="button" data-target="upload-modal" class="btn-floating btn-large koamaru modal-trigger" aria-label="Ajouter une image" title="Ajouter une image">
             <i class="mdi mdi-plus" aria-hidden="true"></i>
-        </a>
+        </button>
     </div>
 
-    <dialog id="upload-modal" class="modal modal-fixed-footer">
+    <dialog id="upload-modal" class="modal modal-fixed-footer" closedby="any">
         <form action="{{ path('admin.about.gallery') }}" method="post" enctype="multipart/form-data">
             <div class="modal-content">
                 <h4>Ajouter une image</h4>

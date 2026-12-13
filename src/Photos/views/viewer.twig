@@ -1,5 +1,5 @@
 {#- Full-screen photo viewer (www/js/photos.js), with the deletion request form #}
-<dialog class="photos-viewer" id="photos-viewer" aria-label="Photo agrandie">
+<dialog class="photos-viewer" id="photos-viewer" closedby="any" aria-label="Photo agrandie">
     <div class="photos-viewer-bar">
         <span class="photos-viewer-count" aria-live="polite"></span>
         <a class="photos-viewer-action" data-viewer="download" href="#" download>
@@ -26,11 +26,11 @@
         <h2>Demander la suppression</h2>
         <p>Tu es sur cette photo et tu ne veux pas qu'elle soit en ligne ? Dis-nous qui tu es : l'équipe la retirera au plus vite.</p>
         <label class="photos-label" for="photos-request-name">Ton nom</label>
-        <input class="photos-input browser-default" id="photos-request-name" name="name" maxlength="100" autocomplete="name" required>
+        <input class="photos-input browser-default" id="photos-request-name" name="name" maxlength="100" autocomplete="name" enterkeyhint="next" required>
         <label class="photos-label" for="photos-request-email">Ton adresse email <span>(facultatif, pour qu'on te réponde)</span></label>
-        <input class="photos-input browser-default" id="photos-request-email" name="email" type="email" maxlength="255" autocomplete="email">
+        <input class="photos-input browser-default" id="photos-request-email" name="email" type="email" inputmode="email" maxlength="255" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next">
         <label class="photos-label" for="photos-request-reason">Un mot pour l'équipe <span>(facultatif)</span></label>
-        <textarea class="photos-input browser-default" id="photos-request-reason" name="reason" rows="3" maxlength="2000"></textarea>
+        <textarea class="photos-input browser-default" id="photos-request-reason" name="reason" rows="3" maxlength="2000" enterkeyhint="send"></textarea>
         <p class="photos-request-message" role="status"></p>
         <div class="photos-request-buttons">
             <button type="button" class="photos-button" data-viewer="cancel">Annuler</button>

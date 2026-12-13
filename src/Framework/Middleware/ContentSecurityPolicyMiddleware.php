@@ -37,11 +37,17 @@ class ContentSecurityPolicyMiddleware
             return $response;
         }
         // 'unsafe-inline' and https: are only for browsers too old for nonces: the others ignore both
-        $policy = "script-src 'nonce-$nonce' 'strict-dynamic' 'unsafe-inline' https:";
-        // The admin's scripts (TinyMCE, guests.js) write HTML, which Trusted Types would block
-        if (!str_starts_with($request->getUri()->getPath(), '/admin')) {
-            $policy .= "; require-trusted-types-for 'script'; trusted-types script-loader";
+        $policy = "script-src 'nonce-$nonce' 'strict-dynamic' 'report-sample' 'unsafe-inline' https:";
+        // Only TinyMCE (/admin/about, /admin/values) and the door list's AJAX HTML (/admin/events/list) write raw HTML
+        $path = $request->getUri()->getPath();
+        $usesHtmlSink = str_starts_with($path, '/admin/about')
+            || str_starts_with($path, '/admin/values')
+            || str_starts_with($path, '/admin/events/list');
+        if (!$usesHtmlSink) {
+            $policy .= "; require-trusted-types-for 'script'; trusted-types 'none'";
         }
-        return $response->withAddedHeader('Content-Security-Policy', $policy);
+        return $response
+            ->withAddedHeader('Content-Security-Policy', $policy)
+            ->withHeader('Cross-Origin-Resource-Policy', 'same-origin');
     }
 }

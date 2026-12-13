@@ -9,10 +9,10 @@
             <div class="container">
                 <div class="row">
                     <h1 style="margin-top: 80px"><label for="guest-search" class="guest-search-label">Recherchez un danseur :</label></h1>
-                    <div class="col s12 m10 offset-m1">
-                        <input type="text" name="dancers-search" autocomplete="off" placeholder="Nom du danseur" id="guest-search"
+                    <search class="col s12 m10 offset-m1">
+                        <input type="search" name="dancers-search" autocomplete="off" enterkeyhint="search" placeholder="Nom du danseur" id="guest-search"
                                aria-controls="guests-list">
-                    </div>
+                    </search>
                     <a href="{{ path('admin.events.statistics', {id: id}) }}" class="col s12 m4 offset-m1 center-align event-list-stat white-text" aria-live="polite">
                         <strong id="attendees">-</strong>
                         <br>
@@ -73,5 +73,5 @@
 {% endblock %}
 
 {% block js %}
-    <script nonce="{{ csp_nonce }}" src="{{ asset('/js/guests.js') }}"></script>
+    <script defer nonce="{{ csp_nonce }}" src="{{ asset('/js/guests.js') }}"></script>
 {% endblock %}
