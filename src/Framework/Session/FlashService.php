@@ -44,8 +44,16 @@ class FlashService
      */
     public function event(string $name)
     {
+        $this->set('event', $name);
+    }
+
+    /**
+     * Extra one-request data alongside a flash message (call after success() or error())
+     */
+    public function set(string $key, string $value) : void
+    {
         $flash = $this->session->get($this->sessionKey, []);
-        $flash['event'] = $name;
+        $flash[$key] = $value;
         $this->session->set($this->sessionKey, $flash);
     }
 

@@ -21,16 +21,16 @@ class Throttle
     }
 
     /**
-     * Whether the visitor failed $max times or more in the last $seconds
+     * Whether adding $adding more attempts would exceed $max in the last $seconds
      */
-    public function isBlocked(ServerRequestInterface $request, string $scope, int $max, int $seconds) : bool
+    public function isBlocked(ServerRequestInterface $request, string $scope, int $max, int $seconds, int $adding = 1) : bool
     {
-        return count($this->update($request, $scope, $seconds, false)) >= $max;
+        return count($this->update($request, $scope, $seconds, 0)) + $adding > $max;
     }
 
-    public function fail(ServerRequestInterface $request, string $scope, int $seconds) : void
+    public function fail(ServerRequestInterface $request, string $scope, int $seconds, int $count = 1) : void
     {
-        $this->update($request, $scope, $seconds, true);
+        $this->update($request, $scope, $seconds, max(1, $count));
         if (mt_rand(1, 100) === 1) {
             $this->removeOldFiles();
         }
@@ -42,12 +42,12 @@ class Throttle
     }
 
     /**
-     * @return int[] The times of the failures in the last $seconds, after adding one now if $add
+     * @return int[] The times of the failures in the last $seconds, after adding $add now
      */
-    private function update(ServerRequestInterface $request, string $scope, int $seconds, bool $add) : array
+    private function update(ServerRequestInterface $request, string $scope, int $seconds, int $add) : array
     {
         $file = $this->getFile($request, $scope);
-        if (!$add && !is_file($file)) {
+        if ($add <= 0 && !is_file($file)) {
             return [];
         }
         if (!is_dir($this->path)) {
@@ -61,8 +61,11 @@ class Throttle
         flock($handle, LOCK_EX);
         $times = json_decode(stream_get_contents($handle), true);
         $times = array_values(array_filter(is_array($times) ? $times : [], fn ($time) => $time > time() - $seconds));
-        if ($add) {
-            $times[] = time();
+        if ($add > 0) {
+            $now = time();
+            for ($i = 0; $i < $add; $i++) {
+                $times[] = $now;
+            }
             ftruncate($handle, 0);
             rewind($handle);
             fwrite($handle, json_encode($times));
