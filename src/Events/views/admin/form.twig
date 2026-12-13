@@ -4,7 +4,7 @@
             {{ field('title', item.title, 'Titre de l\'événement') }}
         </div>
         <div class="col s12 m6">
-            {{ field('date', item.date, 'Date de l\'événement', {type: 'date'}) }}
+            {{ field('date', item.date, 'Date de l\'événement', {type: 'date', attributes: {'aria-describedby': 'date-registration'}}) }}
             {#- When sign-ups open and close, said as on the site (src/Main/views/registration.twig); www/js/script.js says
                 it again when the date or the times change #}
             <span class="helper-text" id="date-registration" data-ends="{{ soireeEnds|default({})|json_encode }}"
@@ -29,8 +29,8 @@
             {{ field('rock_time', item.rockTime, 'Heure du rock', {type: 'time'}) }}
         </div>
         <div class="col s12 m6">
-            {{ field('place', item.place, 'Lieu, si ce n\'est pas le ' ~ usualPlace) }}
-            <span class="helper-text">Vide : {{ usualPlace }}. Les heures, le lieu et les prix habituels se règlent sur la page Événements.</span>
+            {{ field('place', item.place, 'Lieu, si ce n\'est pas le ' ~ usualPlace, {attributes: {'aria-describedby': 'place-help'}}) }}
+            <span class="helper-text" id="place-help">Vide : {{ usualPlace }}. Les heures, le lieu et les prix habituels se règlent sur la page Événements.</span>
         </div>
     </div>
 </div>
@@ -40,14 +40,14 @@
             {{ field('facebook_link', item.facebookLink, 'Lien vers l\'événement Facebook (facultatif)') }}
         </div>
         <div class="col s12 m6">
-            {{ field('photos_password', item.photosPassword, 'Mot de passe des photos (facultatif)') }}
-            <span class="helper-text">Donné aux danseurs de la soirée : il ouvre son album sur /photos. Vide, seule l'équipe voit l'album.</span>
+            {{ field('photos_password', item.photosPassword, 'Mot de passe des photos (facultatif)', {attributes: {'aria-describedby': 'photos-password-help'}}) }}
+            <span class="helper-text" id="photos-password-help">Donné aux danseurs de la soirée : il ouvre son album sur /photos. Vide, seule l'équipe voit l'album.</span>
         </div>
     </div>
 </div>
 <div class="col s12">
     {#- Not saved: pasting the link fills the description below with the post's text (www/js/script.js) #}
-    {{ field('facebook_post', '', 'Lien vers le post Facebook qui annonce la soirée') }}
+    {{ field('facebook_post', '', 'Lien vers le post Facebook qui annonce la soirée', {attributes: {'aria-describedby': 'facebook_post-status'}}) }}
     <span class="helper-text" id="facebook_post-status" data-url="{{ path('admin.ajax.facebook-post') }}" aria-live="polite">
         Colle-le ici : son texte remplit la description, que tu peux encore modifier.
     </span>

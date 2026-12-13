@@ -27,6 +27,7 @@ class LogoutAction
     {
         $this->auth->logout();
         $this->flashService->success('Tu as été déconnecté avec succès');
-        return new RedirectResponse('/');
+        // Clear cookies, Web Storage, and cached admin pages on logout (shared devices)
+        return (new RedirectResponse('/'))->withHeader('Clear-Site-Data', '"cookies", "storage", "cache"');
     }
 }

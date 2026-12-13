@@ -91,11 +91,147 @@
     }
 }
 
+/* Cross-document view transitions for MPA navigations (progressive enhancement) */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
 .site h1, .site h2, .site h3, .site h4, .site h5, .site h6 {
     letter-spacing: -0.02em;
     /* A long word like "d'accessibilité" breaks with a hyphen rather than widening a 320px phone (WCAG 1.4.10) */
     hyphens: auto;
     overflow-wrap: break-word;
+    text-wrap: balance;
+}
+
+.site .rich-text p,
+.site .calendar-intro,
+.site .soiree-description {
+    text-wrap: pretty;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+/* Post-interaction validation feedback (Baseline Widely Available) */
+.site input:user-invalid,
+.site textarea:user-invalid,
+.site select:user-invalid {
+    border-color: #c62828;
+}
+
+/* Login password visibility toggle */
+.password-field {
+    position: relative;
+}
+
+.password-field input[type="password"],
+.password-field input[type="text"] {
+    padding-right: 48px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #52606d;
+    cursor: pointer;
+}
+
+.password-toggle:hover {
+    color: #072d55;
+    background-color: rgba(7, 45, 85, 0.08);
+}
+
+.password-toggle[aria-pressed="false"] .when-shown,
+.password-toggle[aria-pressed="true"] .when-hidden {
+    display: none;
+}
+
+/* Close button inside mobile drawers */
+.sidenav-header {
+    display: flex;
+    justify-content: flex-end;
+    padding: 8px 12px;
+}
+
+.sidenav-close {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.sidenav-close:hover {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+
+/* Semantic button styling for statistics card reveals */
+.card-reveal-trigger,
+.card-reveal-close {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.card-reveal-trigger {
+    margin: 14px 0;
+}
+
+/* Defer rendering for off-screen soirée cards on long calendar pages */
+.soirees .soiree:nth-child(n+6) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 7rem;
+}
+
+/* Scroll-driven parallax on the compositor when supported (script.js falls back elsewhere) */
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @media (prefers-reduced-motion: no-preference) {
+        @keyframes parallax-shift {
+            from {
+                transform: translate3d(-50%, -18%, 0);
+            }
+            to {
+                transform: translate3d(-50%, 10%, 0);
+            }
+        }
+
+        .parallax-container {
+            view-timeline: --parallax-hero block;
+        }
+
+        .parallax-container .parallax img {
+            top: 0;
+            bottom: auto;
+            animation: parallax-shift linear both;
+            animation-timeline: --parallax-hero;
+            animation-range: entry 0% exit 100%;
+        }
+    }
 }
 
 /* The team login page: one white card in the middle of the page, in the site's navy, with the labels above their
@@ -360,7 +496,7 @@ h6 {
 }
 
 .home-title {
-    font-size: clamp(3rem, 7vw, 5.5rem);
+    font-size: clamp(3rem, 1.5rem + 5vw, 5.5rem);
     font-weight: 900;
     letter-spacing: -0.04em;
     line-height: 1;
@@ -564,7 +700,7 @@ h6 {
     padding: 0;
     margin: -1px;
     overflow: hidden;
-    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
 }
@@ -914,6 +1050,27 @@ dialog.modal.signup-calendar {
 
 .signup-calendar .btn-flat.calendar-google {
     border: 1px solid #c5d0dc;
+}
+
+.signup-calendar .signup-calendar-names {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin: 0 0 14px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.signup-calendar .signup-calendar-names li {
+    background-color: #e3ebf5;
+    color: #072d55;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
 .signup-calendar .signup-calendar-hint {
@@ -1754,6 +1911,157 @@ table tbody tr td .input-field {
     background-color: transparent;
 }
 
+/* Multi-person sign-up on /event (registerForm.twig): starts as one row, expands with friend cards */
+.register-form {
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.register-person-fields {
+    display: flex;
+    gap: 10px;
+}
+
+.register-form .register-input {
+    flex: 1 1 0;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    min-width: 0;
+}
+
+.register-guests {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.register-guests:empty {
+    display: none;
+}
+
+@keyframes register-card-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.register-guest-card {
+    background-color: rgba(7, 45, 85, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 16px;
+    padding: 10px 12px 12px 12px;
+    text-align: left;
+    animation: register-card-in 180ms ease-out;
+}
+
+.register-guest-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding-left: 4px;
+}
+
+.register-guest-title {
+    color: rgba(255, 255, 255, 0.94);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.register-guest-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin: -6px -4px -6px 0;
+    border: none;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    font-size: 18px;
+    line-height: 1;
+    padding: 0;
+    cursor: pointer;
+}
+
+/* Not base.css's teal button:focus */
+.register-guest-remove:focus {
+    background-color: rgba(255, 255, 255, 0.22);
+}
+
+.register-guest-remove:hover {
+    background-color: rgba(255, 255, 255, 0.28);
+}
+
+.register-add-wrap {
+    margin-top: 12px;
+}
+
+.register-add-wrap[hidden],
+.register-add-button[hidden],
+.register-limit-note[hidden] {
+    display: none !important;
+}
+
+.register-add-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 46px;
+    padding: 0 18px;
+    border: 1.5px dashed rgba(255, 255, 255, 0.72);
+    border-radius: 12px;
+    background-color: rgba(7, 45, 85, 0.42);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.register-add-button i {
+    font-size: 20px;
+    line-height: 1;
+}
+
+.register-add-button:focus {
+    background-color: rgba(255, 255, 255, 0.18);
+}
+
+.register-add-button:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+    border-style: solid;
+    border-color: #FFFFFF;
+}
+
+.register-limit-note {
+    margin: 6px 0 0 0;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 13px;
+}
+
+.register-legal {
+    margin: 14px 0 0 0;
+    line-height: 1.45;
+}
+
+.register-form .send-button {
+    margin-top: 16px;
+}
+
 /* Headers that hold a form (event, music): they grow with it instead of cutting it on phones */
 .form-parallax-container {
     height: auto;
@@ -1898,6 +2206,18 @@ table tbody tr td .input-field {
     height: 72px;
     margin-bottom: 12px;
     background-color: #072d55;
+}
+
+.site .sidenav .sidenav-header {
+    position: absolute;
+    top: 14px;
+    right: 12px;
+    padding: 0;
+    color: #ffffff;
+}
+
+.site .sidenav .sidenav-close:hover {
+    background-color: rgba(255, 255, 255, 0.14);
 }
 
 .site .sidenav li > a {
@@ -2131,6 +2451,27 @@ table tbody tr td .input-field {
         width: 100% !important;
         max-width: 100% !important;
         margin: 0 0 10px 0 !important;
+    }
+
+    .register-person-fields {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .register-form .register-input {
+        margin: 0 !important;
+    }
+
+    /* 44px square on phones: easy to tap without hitting the card inputs */
+    .register-guest-remove {
+        width: 44px;
+        height: 44px;
+        margin: -8px -6px -8px 0;
+    }
+
+    .register-add-button {
+        width: 100%;
+        min-height: 48px;
     }
 
     .send-button {
@@ -2846,7 +3187,7 @@ a.event-list-stat:hover, a.event-list-stat:focus-visible {
         transition: none !important;
     }
 
-    .site > nav, .site [role="navigation"], .site .skip-link, .site .parallax, .site .parallax-container::before,
+    .site > header, .site > nav, .site [role="navigation"], .site .skip-link, .site .parallax, .site .parallax-container::before,
     .site .next-event-actions, .site .calendar-subscribe, .site .soiree-actions, .site .footer-social,
     .site .page-footer .footer-copyright .right, .site .rich-text h2::after, .site .staff-card h3::after,
     .site .soiree-page .calendar-semester::after, .site .soiree-facts .mdi {
@@ -2957,6 +3298,10 @@ a.event-list-stat:hover, a.event-list-stat:focus-visible {
 
     .site .register-input {
         border: 1px solid #9e9e9e !important;
+    }
+
+    .site .register-add-wrap {
+        display: none !important;
     }
 
     /* Smaller type and spacing than on a screen */

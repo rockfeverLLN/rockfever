@@ -6,32 +6,83 @@
         return Array.prototype.slice.call((root || document).querySelectorAll(selector));
     }
 
-    // Admin dark mode (admin-dark.css): the top bar's button switches it and remembers the choice on this device. The
-    // layout's head sets the theme on load; the chart listens to admin-theme to redraw in the new colors
-    // The top bar's button is a toggle ("Mode sombre", pressed or not) for screen readers
-    function updateThemeToggles() {
-        var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    // Admin dark mode (admin-dark.css): defaults to the system preference (<meta name="color-scheme" content="light dark">).
+    // Toggling to the opposite of the OS stores an explicit override; toggling back to match the OS removes it so the
+    // page follows future OS changes again. Also reacts to live OS switches and cross-tab storage updates.
+    var darkMedia = window.matchMedia && matchMedia('(prefers-color-scheme: dark)');
+
+    function systemTheme() {
+        return darkMedia && darkMedia.matches ? 'dark' : 'light';
+    }
+
+    function storedTheme() {
+        try {
+            var value = localStorage.getItem('admin-theme');
+            return value === 'dark' || value === 'light' ? value : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function applyAdminTheme(override, notify) {
+        var resolved = override || systemTheme();
+        document.documentElement.setAttribute('data-theme', resolved);
+        var scheme = document.querySelector('meta[name="color-scheme"]');
+        if (scheme) {
+            scheme.content = override || 'light dark';
+        }
+        var dark = resolved === 'dark';
         all('.theme-toggle[aria-pressed]').forEach(function (button) {
             button.setAttribute('aria-pressed', String(dark));
         });
+        if (notify) {
+            document.dispatchEvent(new CustomEvent('admin-theme', {detail: resolved}));
+        }
     }
 
-    updateThemeToggles();
-    all('.theme-toggle').forEach(function (button) {
+    if (document.body.classList.contains('admin')) {
+        applyAdminTheme(storedTheme(), false);
+        all('.theme-toggle').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+                var target = current === 'dark' ? 'light' : 'dark';
+                var override = target === systemTheme() ? null : target;
+                try {
+                    if (override) {
+                        localStorage.setItem('admin-theme', override);
+                    } else {
+                        localStorage.removeItem('admin-theme');
+                    }
+                } catch (e) {
+                }
+                applyAdminTheme(override, true);
+            });
+        });
+        if (darkMedia && darkMedia.addEventListener) {
+            darkMedia.addEventListener('change', function () {
+                if (!storedTheme()) {
+                    applyAdminTheme(null, true);
+                }
+            });
+        }
+        window.addEventListener('storage', function (event) {
+            if (event.key === 'admin-theme') {
+                applyAdminTheme(storedTheme(), true);
+            }
+        });
+    }
+
+    // Show/hide password toggle (src/Auth/views/login.twig)
+    all('[data-password-toggle]').forEach(function (button) {
+        var input = document.getElementById(button.dataset.passwordToggle);
+        if (!input) {
+            return;
+        }
         button.addEventListener('click', function () {
-            var theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-            document.documentElement.setAttribute('data-theme', theme);
-            // The browser's own parts (scrollbars, form controls) follow: the layout's meta
-            var scheme = document.querySelector('meta[name="color-scheme"]');
-            if (scheme) {
-                scheme.content = theme;
-            }
-            try {
-                localStorage.setItem('admin-theme', theme);
-            } catch (e) {
-            }
-            updateThemeToggles();
-            document.dispatchEvent(new CustomEvent('admin-theme', {detail: theme}));
+            var shown = input.type === 'password';
+            input.type = shown ? 'text' : 'password';
+            button.setAttribute('aria-pressed', String(shown));
+            button.setAttribute('aria-label', shown ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
         });
     });
 
@@ -46,6 +97,144 @@
             }
         });
         history.replaceState(null, '', location.pathname + location.search);
+    }
+
+    // /event multi-person sign-up (src/Main/views/registerForm.twig): adds/removes friend cards and keeps mobile keyboard flow smooth
+    var registerForm = document.querySelector('.register-form');
+    if (registerForm) {
+        var guestsContainer = registerForm.querySelector('[data-register-guests]');
+        var guestTemplate = registerForm.querySelector('[data-register-guest-template]');
+        var addWrap = registerForm.querySelector('[data-register-add-wrap]');
+        var addButton = registerForm.querySelector('[data-register-add]');
+        var limitNote = registerForm.querySelector('[data-register-limit-note]');
+        var submitLabel = registerForm.querySelector('[data-register-submit-label]');
+        var legalPrefix = registerForm.querySelector('[data-register-legal-prefix]');
+        var primaryLastname = registerForm.querySelector('#register-lastname');
+        var maxGuests = parseInt(registerForm.dataset.maxGuests, 10) || 7;
+
+        if (guestsContainer && guestTemplate && addWrap && addButton) {
+            addWrap.hidden = false;
+
+            function syncRegisterForm() {
+                var cards = all('[data-register-guest]', guestsContainer);
+                cards.forEach(function (card, index) {
+                    var num = index + 1;
+                    var title = card.querySelector('[data-guest-title]');
+                    var remove = card.querySelector('[data-register-remove]');
+                    var firstLabel = card.querySelector('[data-guest-firstname-label]');
+                    var firstInput = card.querySelector('[data-guest-firstname]');
+                    var lastLabel = card.querySelector('[data-guest-lastname-label]');
+                    var lastInput = card.querySelector('[data-guest-lastname]');
+
+                    if (title) {
+                        title.id = 'register-guest-title-' + num;
+                        title.textContent = 'Ami·e ' + num;
+                        card.setAttribute('aria-labelledby', title.id);
+                    }
+                    if (remove) {
+                        remove.setAttribute('aria-label', 'Retirer l’ami·e ' + num);
+                    }
+                    if (firstInput) {
+                        firstInput.id = 'register-guest-firstname-' + num;
+                        firstInput.name = 'guests[' + index + '][firstname]';
+                    }
+                    if (firstLabel && firstInput) {
+                        firstLabel.htmlFor = firstInput.id;
+                        firstLabel.textContent = 'Prénom de l’ami·e ' + num;
+                    }
+                    if (lastInput) {
+                        lastInput.id = 'register-guest-lastname-' + num;
+                        lastInput.name = 'guests[' + index + '][lastname]';
+                        lastInput.setAttribute('enterkeyhint', index === cards.length - 1 ? 'done' : 'next');
+                    }
+                    if (lastLabel && lastInput) {
+                        lastLabel.htmlFor = lastInput.id;
+                        lastLabel.textContent = 'Nom de l’ami·e ' + num;
+                    }
+                });
+
+                if (primaryLastname) {
+                    primaryLastname.setAttribute('enterkeyhint', cards.length > 0 ? 'next' : 'done');
+                }
+
+                var total = 1 + cards.length;
+                if (submitLabel) {
+                    submitLabel.textContent = total > 1
+                        ? 'Inscrire ' + total + ' personnes'
+                        : 'M’inscrire à l’événement';
+                }
+                if (legalPrefix) {
+                    legalPrefix.textContent = total > 1
+                        ? 'En nous inscrivant à cet événement, nous acceptons'
+                        : 'En m’inscrivant à cet événement, j’accepte';
+                }
+
+                var atLimit = cards.length >= maxGuests;
+                addButton.hidden = atLimit;
+                if (limitNote) {
+                    limitNote.hidden = !atLimit;
+                }
+            }
+
+            addButton.addEventListener('click', function () {
+                if (all('[data-register-guest]', guestsContainer).length >= maxGuests) {
+                    return;
+                }
+                var fragment = guestTemplate.content.cloneNode(true);
+                guestsContainer.appendChild(fragment);
+                syncRegisterForm();
+
+                var cards = all('[data-register-guest]', guestsContainer);
+                var newest = cards[cards.length - 1];
+                var firstInput = newest && newest.querySelector('[data-guest-firstname]');
+                if (firstInput) {
+                    firstInput.focus();
+                    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    newest.scrollIntoView({block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth'});
+                }
+            });
+
+            guestsContainer.addEventListener('click', function (event) {
+                var button = event.target.closest('[data-register-remove]');
+                if (!button) {
+                    return;
+                }
+                var card = button.closest('[data-register-guest]');
+                if (!card) {
+                    return;
+                }
+                var cardsBefore = all('[data-register-guest]', guestsContainer);
+                var removedIndex = cardsBefore.indexOf(card);
+                card.remove();
+                syncRegisterForm();
+
+                var remaining = all('[data-register-guest]', guestsContainer);
+                var target = remaining[removedIndex] || remaining[removedIndex - 1];
+                var focusEl = target ? target.querySelector('[data-guest-firstname]') : (!addButton.hidden ? addButton : primaryLastname);
+                if (focusEl) {
+                    focusEl.focus();
+                }
+            });
+
+            // Mobile/desktop keyboard flow: Enter moves to the next name field until the very last field submits
+            registerForm.addEventListener('keydown', function (event) {
+                if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) {
+                    return;
+                }
+                var target = event.target;
+                if (!target || !target.classList || !target.classList.contains('register-input')) {
+                    return;
+                }
+                var inputs = all('.register-input', registerForm);
+                var index = inputs.indexOf(target);
+                if (index > -1 && index < inputs.length - 1) {
+                    event.preventDefault();
+                    inputs[index + 1].focus();
+                }
+            });
+
+            syncRegisterForm();
+        }
     }
 
     // The menus' link to the page we're on says so to screen readers, as its highlight does on screen
@@ -65,7 +254,8 @@
         }
     });
 
-    // Side menu on phones and tablets: the menu button opens it, a click beside it or Escape closes it
+    // Side menu on phones and tablets: the menu button opens it, a click beside it, the Close button, or Escape closes it.
+    // Marks the rest of the page inert while open instead of locking root overflow (which shifts the layout).
     all('.sidenav-trigger[data-target]').forEach(function (trigger) {
         var menu = document.getElementById(trigger.dataset.target);
         if (!menu) {
@@ -75,24 +265,35 @@
         overlay.className = 'sidenav-overlay';
         document.body.appendChild(overlay);
         trigger.setAttribute('aria-expanded', 'false');
+        var closeButton = menu.querySelector('.sidenav-close');
 
-        function setOpen(open) {
+        function setOpen(open, restoreFocus) {
             menu.classList.toggle('open', open);
             overlay.classList.toggle('open', open);
             trigger.setAttribute('aria-expanded', String(open));
-            document.body.style.overflow = open ? 'hidden' : '';
+            all('body > header, body > main, body > footer').forEach(function (landmark) {
+                landmark.inert = open;
+            });
+            if (!open && restoreFocus) {
+                trigger.focus();
+            }
         }
 
         trigger.addEventListener('click', function (event) {
             event.preventDefault();
             setOpen(true);
-            var link = menu.querySelector('a');
-            if (link) {
-                link.focus({preventScroll: true});
+            var target = closeButton || menu.querySelector('a, button');
+            if (target) {
+                target.focus();
             }
         });
+        if (closeButton) {
+            closeButton.addEventListener('click', function () {
+                setOpen(false, true);
+            });
+        }
         overlay.addEventListener('click', function () {
-            setOpen(false);
+            setOpen(false, true);
         });
         // Tabbing out of the open menu closes it, rather than leaving focus on the page hidden behind the overlay
         menu.addEventListener('focusout', function (event) {
@@ -102,8 +303,7 @@
         });
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape' && menu.classList.contains('open')) {
-                setOpen(false);
-                trigger.focus();
+                setOpen(false, true);
             }
         });
         // The top menu takes over on wide screens
@@ -151,11 +351,12 @@
         });
     });
 
-    // Parallax headers: the image moves slower than the page, as Materialize's parallax did. Not for visitors who
-    // asked their device for less motion (WCAG 2.3.3): the photo stays still, showing its lower part
+    // Parallax headers: CSS scroll-driven animations handle this on the compositor in supporting browsers (style.css).
+    // This JS path runs only as a fallback when scroll-driven animations aren't supported, and pauses when off-screen.
     var parallaxImages = all('.parallax-container .parallax img');
     var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (parallaxImages.length) {
+    var nativeScrollTimeline = window.CSS && CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
+    if (parallaxImages.length && !nativeScrollTimeline) {
         var updateParallax = function () {
             var windowHeight = window.innerHeight;
             // All the sizes are read before any image moves: reading one after moving another makes the browser lay the
@@ -185,7 +386,32 @@
                 });
             }
         };
-        window.addEventListener('scroll', requestParallax, {passive: true});
+        var scrollListening = false;
+        var setScrollListening = function (on) {
+            if (on === scrollListening) {
+                return;
+            }
+            scrollListening = on;
+            if (on) {
+                window.addEventListener('scroll', requestParallax, {passive: true});
+            } else {
+                window.removeEventListener('scroll', requestParallax);
+            }
+        };
+        if (window.IntersectionObserver) {
+            var visibleCount = 0;
+            var parallaxObserver = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    visibleCount += entry.isIntersecting ? 1 : -1;
+                });
+                setScrollListening(visibleCount > 0);
+            });
+            parallaxImages.forEach(function (image) {
+                parallaxObserver.observe(image.closest('.parallax-container'));
+            });
+        } else {
+            setScrollListening(true);
+        }
         window.addEventListener('resize', requestParallax);
         reducedMotion.addEventListener('change', requestParallax);
         // The header grows when its fonts arrive or a message opens: the photo follows without a scroll
@@ -201,18 +427,45 @@
         updateParallax();
     }
 
-    // Tooltips (data-tooltip, above their element, or below with data-position="bottom"). The texts are the
-    // admin's own, with <br> line breaks
+    // Tooltips (data-tooltip, above their element, or below with data-position="bottom"). Promotes to the top layer via
+    // popover="hint" where supported, stays open while the pointer is over the tooltip (WCAG 1.4.13 hoverable), and
+    // links via aria-describedby when the tooltip adds information beyond the trigger's accessible name.
     var tooltip = null;
+    var tooltipHideTimer = null;
+    var tooltipTrigger = null;
+
+    function cancelTooltipHide() {
+        clearTimeout(tooltipHideTimer);
+    }
+
+    function scheduleTooltipHide() {
+        clearTimeout(tooltipHideTimer);
+        tooltipHideTimer = setTimeout(hideTooltip, 120);
+    }
 
     function showTooltip(element) {
+        cancelTooltipHide();
         if (!tooltip) {
             tooltip = document.createElement('div');
+            tooltip.id = 'site-tooltip';
             tooltip.className = 'material-tooltip';
             tooltip.setAttribute('role', 'tooltip');
+            if (typeof tooltip.showPopover === 'function') {
+                tooltip.setAttribute('popover', 'hint');
+                if (tooltip.popover !== 'hint') {
+                    tooltip.setAttribute('popover', 'manual');
+                }
+            }
             tooltip.appendChild(document.createElement('div')).className = 'tooltip-content';
+            tooltip.addEventListener('mouseenter', cancelTooltipHide);
+            tooltip.addEventListener('mouseleave', scheduleTooltipHide);
             document.body.appendChild(tooltip);
         }
+        if (tooltipTrigger && tooltipTrigger !== element && tooltipTrigger.dataset.tooltipDescribedby) {
+            tooltipTrigger.removeAttribute('aria-describedby');
+            delete tooltipTrigger.dataset.tooltipDescribedby;
+        }
+        tooltipTrigger = element;
         var content = tooltip.firstChild;
         content.textContent = '';
         element.dataset.tooltip.split(/<br\s*\/?>/i).forEach(function (line, index) {
@@ -221,18 +474,49 @@
             }
             content.appendChild(document.createTextNode(line));
         });
+        var triggerName = (element.getAttribute('aria-label') || element.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        var tooltipText = content.textContent.replace(/\s+/g, ' ').trim().toLowerCase();
+        if (!element.hasAttribute('aria-describedby') && tooltipText && tooltipText !== triggerName) {
+            element.setAttribute('aria-describedby', tooltip.id);
+            element.dataset.tooltipDescribedby = '1';
+        }
+        if (typeof tooltip.showPopover === 'function') {
+            try {
+                if (!tooltip.matches(':popover-open')) {
+                    tooltip.showPopover();
+                }
+            } catch (e) {
+            }
+        }
         var rect = element.getBoundingClientRect();
         var top = element.dataset.position === 'bottom' ? rect.bottom + 20 : rect.top - tooltip.offsetHeight;
         var left = rect.left + (rect.width - tooltip.offsetWidth) / 2;
         left = Math.max(2, Math.min(left, document.documentElement.clientWidth - tooltip.offsetWidth - 2));
-        tooltip.style.top = (top + window.scrollY) + 'px';
-        tooltip.style.left = (left + window.scrollX) + 'px';
+        if (typeof tooltip.showPopover === 'function') {
+            tooltip.style.top = top + 'px';
+            tooltip.style.left = left + 'px';
+        } else {
+            tooltip.style.top = (top + window.scrollY) + 'px';
+            tooltip.style.left = (left + window.scrollX) + 'px';
+        }
         tooltip.classList.add('open');
     }
 
     function hideTooltip() {
+        cancelTooltipHide();
+        if (tooltipTrigger && tooltipTrigger.dataset.tooltipDescribedby) {
+            tooltipTrigger.removeAttribute('aria-describedby');
+            delete tooltipTrigger.dataset.tooltipDescribedby;
+        }
+        tooltipTrigger = null;
         if (tooltip) {
             tooltip.classList.remove('open');
+            if (typeof tooltip.hidePopover === 'function' && tooltip.matches(':popover-open')) {
+                try {
+                    tooltip.hidePopover();
+                } catch (e) {
+                }
+            }
         }
     }
 
@@ -243,7 +527,7 @@
         element.addEventListener('focus', function () {
             showTooltip(element);
         });
-        element.addEventListener('mouseleave', hideTooltip);
+        element.addEventListener('mouseleave', scheduleTooltipHide);
         element.addEventListener('blur', hideTooltip);
     });
     // Escape hides it without moving the mouse or the focus (WCAG 1.4.13)
@@ -262,15 +546,8 @@
         }
     });
 
-    // Modals: <dialog class="modal">, opened by the links to them (.modal-trigger), closed by .modal-close, Escape
-    // or a click beside them. Opened as plain dialogs, not modal ones: TinyMCE's menus and windows, in some of
-    // them, must be able to show above
-    // The focus goes into the dialog when it opens, and back to the link that opened it when it closes. Its title
-    // (its first heading) names it for screen readers
-    var modalOverlay = null;
-    var openModal = null;
-    var modalTrigger = null;
-
+    // Modals: native <dialog class="modal"> opened with showModal() so the browser handles the top layer, ::backdrop,
+    // inert page, Escape, focus return, and closedby="any" light-dismiss (with a pointer fallback for Safari).
     all('dialog.modal').forEach(function (modal, index) {
         var heading = modal.querySelector('h1, h2, h3, h4, h5, h6');
         if (heading && !modal.hasAttribute('aria-labelledby') && !modal.hasAttribute('aria-label')) {
@@ -279,77 +556,71 @@
         }
     });
 
-    function closeModal() {
-        if (openModal) {
-            openModal.close();
-            openModal = null;
-            modalOverlay.classList.remove('open');
-            document.body.style.overflow = '';
-            if (modalTrigger && document.contains(modalTrigger)) {
-                modalTrigger.focus();
-            }
-            modalTrigger = null;
-        }
+    if (window.HTMLDialogElement && !('closedBy' in HTMLDialogElement.prototype)) {
+        var outsideDialog = function (event, dialog) {
+            var rect = dialog.getBoundingClientRect();
+            return event.clientX < rect.left || event.clientX > rect.right
+                || event.clientY < rect.top || event.clientY > rect.bottom;
+        };
+        all('dialog[closedby="any"]').forEach(function (dialog) {
+            var pressedOutside = false;
+            dialog.addEventListener('pointerdown', function (event) {
+                pressedOutside = outsideDialog(event, dialog);
+            });
+            dialog.addEventListener('pointerup', function (event) {
+                if (pressedOutside && outsideDialog(event, dialog)) {
+                    dialog.close();
+                }
+            });
+        });
     }
 
-    function showModal(modal, trigger) {
-        if (!modalOverlay) {
-            modalOverlay = document.createElement('div');
-            modalOverlay.className = 'modal-overlay';
-            modalOverlay.addEventListener('click', closeModal);
-            document.body.appendChild(modalOverlay);
+    function showModal(modal) {
+        all('dialog.modal[open]').forEach(function (other) {
+            if (other !== modal) {
+                other.close();
+            }
+        });
+        if (typeof modal.showModal === 'function') {
+            if (!modal.open) {
+                modal.showModal();
+            }
+        } else {
+            modal.show();
         }
-        closeModal();
-        modalOverlay.classList.add('open');
-        document.body.style.overflow = 'hidden';
-        modal.show();
-        openModal = modal;
-        modalTrigger = trigger;
-        // [autofocus] first: a dialog can choose where the focus goes, its main button rather than its close button
-        var field = modal.querySelector('[autofocus]') || modal.querySelector('input:not([type=hidden]):not([tabindex="-1"]), textarea:not(.tinymce), select, button');
-        (field || modal).focus();
     }
 
     document.addEventListener('click', function (event) {
         // A link with data-close-modal closes its dialog, and still opens: what the dialog was there for is done
         var closing = event.target.closest('a[data-close-modal]');
-        if (closing && openModal && openModal.contains(closing)) {
-            closeModal();
+        if (closing) {
+            var owner = closing.closest('dialog.modal[open]');
+            if (owner) {
+                owner.close();
+            }
         }
         var trigger = event.target.closest('.modal-trigger');
-        var modal = trigger && document.querySelector(trigger.getAttribute('href') || '#' + trigger.dataset.target);
+        var targetSelector = trigger && (trigger.getAttribute('href') || (trigger.dataset.target ? '#' + trigger.dataset.target : ''));
+        var modal = targetSelector && document.querySelector(targetSelector);
         if (modal && modal.tagName === 'DIALOG') {
             event.preventDefault();
-            showModal(modal, trigger);
+            showModal(modal);
             return;
         }
         var close = event.target.closest('dialog.modal .modal-close');
         if (close && close.type !== 'submit') {
             event.preventDefault();
-            closeModal();
-        }
-    });
-
-    // Tab stays in the open dialog, as in a modal one: leaving it goes back to its first field. TinyMCE's menus and
-    // windows, outside of it, keep the focus
-    document.addEventListener('focusin', function (event) {
-        if (openModal && !openModal.contains(event.target) && !event.target.closest('.tox, .tox-tinymce-aux')) {
-            var first = openModal.querySelector('input:not([type=hidden]):not([tabindex="-1"]), textarea:not(.tinymce), select, button, a[href], iframe');
-            (first || openModal).focus();
-        }
-    });
-
-    document.addEventListener('keydown', function (event) {
-        // Escape in one of TinyMCE's windows only closes that window
-        if (event.key === 'Escape' && !document.querySelector('.tox-dialog')) {
-            closeModal();
+            var dialog = close.closest('dialog.modal');
+            if (dialog) {
+                dialog.close();
+            }
         }
     });
 
     // A dialog the page shows on its own, like the one after a sign-up on /event: data-open-on-load
     var onLoad = document.querySelector('dialog.modal[data-open-on-load]');
     if (onLoad) {
-        showModal(onLoad, null);
+        showModal(onLoad);
     }
 
     // Instagram's and Facebook's own browser don't hand a .ics file or a webcal: link over to the phone, and Google
@@ -384,7 +655,7 @@
             clearTimeout(helpTimer);
             helpTimer = setTimeout(function () {
                 if (!leftApp) {
-                    showModal(inAppHelp, link);
+                    showModal(inAppHelp);
                 }
             }, 1500);
         });
@@ -438,46 +709,24 @@
         }
     }
 
-    // Collapsibles: a click on an item's header opens it and closes the others. The headers are buttons for the
-    // keyboard and screen readers, which hear whether their item is open
-    all('.collapsible').forEach(function (collapsible) {
-        function headers() {
-            return all(':scope > li > .collapsible-header', collapsible);
-        }
-
-        function update() {
-            headers().forEach(function (header) {
-                header.setAttribute('aria-expanded', String(header.parentElement.classList.contains('active')));
-            });
-        }
-
-        headers().forEach(function (header, index) {
-            var body = header.parentElement.querySelector(':scope > .collapsible-body');
-            header.setAttribute('role', 'button');
-            header.tabIndex = 0;
-            if (body) {
-                body.id = body.id || 'collapsible-body-' + index;
-                header.setAttribute('aria-controls', body.id);
-            }
-        });
-        update();
-        collapsible.addEventListener('click', function (event) {
-            var header = event.target.closest('.collapsible-header');
-            if (!header || header.parentElement.parentElement !== collapsible) {
+    // Exclusive <details name="..."> fallback for browsers without native <details name> support
+    if (window.HTMLDetailsElement && !Object.prototype.hasOwnProperty.call(HTMLDetailsElement.prototype, 'name')) {
+        document.addEventListener('toggle', function (event) {
+            var details = event.target;
+            if (!(details instanceof HTMLDetailsElement) || !details.open || !details.hasAttribute('name')) {
                 return;
             }
-            var item = header.parentElement;
-            var open = !item.classList.contains('active');
-            all(':scope > li', collapsible).forEach(function (other) {
-                other.classList.remove('active');
+            var group = CSS.escape(details.getAttribute('name'));
+            all('details[name="' + group + '"]').forEach(function (other) {
+                if (other !== details) {
+                    other.open = false;
+                }
             });
-            item.classList.toggle('active', open);
-            update();
-        });
-    });
+        }, true);
+    }
 
-    // Cards whose .activator shows their .card-reveal, closed by its title. The card's last .activator (its label)
-    // and the title are the buttons for the keyboard; the focus moves between them
+    // Cards whose .activator shows their .card-reveal, closed by its title. Native <button> elements keep their own
+    // semantics; any non-button fallback still gets role="button" and keyboard support.
     all('.card').forEach(function (card) {
         var reveal = card.querySelector('.card-reveal');
         var activators = all('.activator', card);
@@ -486,10 +735,12 @@
             return;
         }
         var opener = activators[activators.length - 1];
-        opener.setAttribute('role', 'button');
+        if (opener.tagName !== 'BUTTON') {
+            opener.setAttribute('role', 'button');
+            opener.tabIndex = 0;
+        }
         opener.setAttribute('aria-expanded', 'false');
-        opener.tabIndex = 0;
-        if (title) {
+        if (title && title.tagName !== 'BUTTON') {
             title.setAttribute('role', 'button');
             title.tabIndex = 0;
         }
@@ -500,14 +751,14 @@
         if (!reveal) {
             return;
         }
-        var opener = card.querySelector('.activator[role=button]');
+        var opener = card.querySelector('.activator[aria-expanded]');
         if (event.target.closest('.activator')) {
             card.style.overflow = 'hidden';
             reveal.classList.add('open');
             if (opener) {
                 opener.setAttribute('aria-expanded', 'true');
             }
-            var title = reveal.querySelector('.card-title[role=button]');
+            var title = reveal.querySelector('.card-title');
             if (title && event.detail === 0) {
                 title.focus();
             }
@@ -522,6 +773,41 @@
             }
         }
     });
+
+    // Synchronize aria-invalid with CSS :user-invalid so screen readers announce invalid state only after interaction,
+    // without overwriting server-rendered aria-invalid="true" states.
+    if (window.CSS && CSS.supports('selector(:user-invalid)')) {
+        var flaggedFields = new WeakSet();
+        var syncAriaInvalid = function (field) {
+            if (!field || !field.matches || !field.matches('input:not([type=hidden]), select, textarea')) {
+                return;
+            }
+            if (field.matches(':user-invalid')) {
+                field.setAttribute('aria-invalid', 'true');
+                flaggedFields.add(field);
+            } else if (flaggedFields.has(field) || field.getAttribute('aria-invalid') !== 'true') {
+                field.setAttribute('aria-invalid', 'false');
+                flaggedFields.delete(field);
+            }
+        };
+        all('input:not([type=hidden]), select, textarea').forEach(syncAriaInvalid);
+        document.addEventListener('blur', function (event) { syncAriaInvalid(event.target); }, true);
+        document.addEventListener('change', function (event) { syncAriaInvalid(event.target); }, true);
+        document.addEventListener('input', function (event) {
+            if (event.target && event.target.hasAttribute && event.target.hasAttribute('aria-invalid')) {
+                syncAriaInvalid(event.target);
+            }
+        });
+        document.addEventListener('invalid', function (event) { syncAriaInvalid(event.target); }, true);
+        document.addEventListener('reset', function (event) {
+            var form = event.target;
+            setTimeout(function () {
+                if (form && form.elements) {
+                    Array.prototype.forEach.call(form.elements, syncAriaInvalid);
+                }
+            });
+        }, true);
+    }
 
     // Text fields: their label moves up while they're focused or filled
     var textFields = 'input[type=text], input[type=password], input[type=email], input[type=url], input[type=tel], '

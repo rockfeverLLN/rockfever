@@ -3,41 +3,9 @@
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="text-scale" content="scale"/>
     {#- Every script carries the page's nonce: the Content-Security-Policy blocks the others (ContentSecurityPolicyMiddleware) #}
-    <!-- The site's scripts are only needed once the page is shown: they load after its first paint, so that on a slow
-         connection they don't hold it back -->
-    <script nonce="{{ csp_nonce }}">
-        (function () {
-            var loaded = false;
-            function loadScripts() {
-                if (loaded) {
-                    return;
-                }
-                loaded = true;
-                var tag = document.createElement('script');
-                var url = '{{ asset('/js/script.js') }}';
-                // The Content-Security-Policy requires Trusted Types: this policy can only give that one address
-                var policy = window.trustedTypes && trustedTypes.createPolicy('script-loader', {
-                    createScriptURL: function () {
-                        return url;
-                    }
-                });
-                tag.src = policy ? policy.createScriptURL('') : url;
-                document.head.appendChild(tag);
-            }
-            // The load event often comes before the first paint: wait for the browser to report that paint
-            window.addEventListener('load', function () {
-                try {
-                    new PerformanceObserver(function () {
-                        setTimeout(loadScripts);
-                    }).observe({type: 'paint', buffered: true});
-                } catch (e) {
-                    // Browsers that don't report paints
-                }
-                setTimeout(loadScripts, 1000);
-            });
-        })();
-    </script>
+    <script src="{{ asset('/js/script.js') }}" defer fetchpriority="low" nonce="{{ csp_nonce }}"></script>
     <title>{% block title %}Rock Fever{% endblock %}</title>
     <meta name="description" content="{% block description %}Rock Fever, le rock à Louvain-la-Neuve : prochain événement, inscriptions et propositions de musique.{% endblock %}"/>
     {#- Public pages set their path so duplicates (/accueil, /home, ?query) point search engines to one URL #}
@@ -110,7 +78,6 @@
         ]
     }|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
 
-    <link rel="preload" href="{{ __DIR__ }}/fonts/material-icons.woff2?v=7ca7a193" as="font" type="font/woff2" crossorigin/>
     <link rel="preload" href="{{ __DIR__ }}/fonts/mdi.woff2?v=7830d442" as="font" type="font/woff2" crossorigin/>
     <link rel="preload" href="{{ __DIR__ }}/fonts/inter.woff2?v=1795f650" as="font" type="font/woff2" crossorigin/>
     {% block head %}{% endblock %}
@@ -141,6 +108,32 @@
     <link rel="shortcut icon" type="image/png" href="{{ __DIR__ }}/images/favicon.png"/>
     {#- For iPhones' home screens: square, iOS rounds its corners #}
     <link rel="apple-touch-icon" href="{{ __DIR__ }}/images/apple-touch-icon.png"/>
+    {#- Prefetch public pages on hover/pointer-down without touching admin, auth, private photos, or downloads #}
+    <script type="speculationrules" nonce="{{ csp_nonce }}">
+        {
+            "prefetch": [
+                {
+                    "where": {
+                        "and": [
+                            {"href_matches": "/*"},
+                            {"not": {"href_matches": "/logout"}},
+                            {"not": {"href_matches": "/logout/*"}},
+                            {"not": {"href_matches": "/admin"}},
+                            {"not": {"href_matches": "/admin/*"}},
+                            {"not": {"href_matches": "/photos"}},
+                            {"not": {"href_matches": "/photos/*"}},
+                            {"not": {"href_matches": "/api/*"}},
+                            {"not": {"href_matches": "/mcp"}},
+                            {"not": {"href_matches": "/mcp/*"}},
+                            {"not": {"href_matches": "/*.ics"}},
+                            {"not": {"selector_matches": "[download]"}}
+                        ]
+                    },
+                    "eagerness": "moderate"
+                }
+            ]
+        }
+    </script>
 </head>
 
 {#- "site" scopes the public pages' font, menu and footer styles: the admin uses the same style.css #}

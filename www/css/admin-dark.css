@@ -1,6 +1,18 @@
-/* Admin dark mode (src/Admin/views/layout.twig): on when <html> has data-theme="dark", set in the layout's head from
-   the moon button in the top bar, or from the device's setting until that button is used. Only the admin pages load
-   this file: the public site stays as it is. */
+/* Admin dark mode (src/Admin/views/layout.twig): follows the system color scheme by default via
+   <meta name="color-scheme" content="light dark">, or pins light/dark when overridden with the top bar's button.
+   Only the admin pages load this file: the public site stays as it is. */
+:root {
+    color-scheme: light dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+}
+
 html[data-theme="dark"] {
     --admin-bg: #0d1117;
     --admin-surface: #161b22;
@@ -93,8 +105,13 @@ html[data-theme="dark"] .sidenav li > a,
 html[data-theme="dark"] .dropdown-content li > a,
 html[data-theme="dark"] .dropdown-content li > span,
 html[data-theme="dark"] .sidenav .logout-form button,
-html[data-theme="dark"] .sidenav .theme-toggle {
+html[data-theme="dark"] .sidenav .theme-toggle,
+html[data-theme="dark"] .sidenav .sidenav-close {
     color: var(--admin-text) !important;
+}
+
+html[data-theme="dark"] .sidenav .sidenav-close:hover {
+    background-color: var(--admin-surface-2);
 }
 
 html[data-theme="dark"] .sidenav li.active {

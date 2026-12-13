@@ -8,7 +8,7 @@
     <div class="container photos-admin">
         <h1>
             Photos
-            <a href="{{ path('photos') }}" target="_blank" class="btn-flat koamaru-text waves-effect">Voir la galerie</a>
+            <a href="{{ path('photos') }}" target="_blank" rel="noopener" class="btn-flat koamaru-text waves-effect">Voir la galerie</a>
         </h1>
 
         {#- The deletion requests are the team's: photographers don't see them (PhotographerMiddleware) #}
@@ -18,7 +18,7 @@
                 <ul class="photos-requests">
                     {% for request in requests %}
                         <li>
-                            <a href="{{ path('photos.file', {id: request.photoId, size: 'full'}) }}" target="_blank">
+                            <a href="{{ path('photos.file', {id: request.photoId, size: 'full'}) }}" target="_blank" rel="noopener">
                                 <img src="{{ path('photos.file', {id: request.photoId, size: '480'}) }}" alt="Photo concernée">
                             </a>
                             <div class="details">

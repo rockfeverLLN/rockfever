@@ -41,7 +41,6 @@
     var submit = form.querySelector('[type="submit"]');
     var cancel = form.querySelector('[data-viewer="cancel"]');
     var current = 0;
-    var opener = null;
 
     function show(index) {
         current = Math.max(0, Math.min(links.length - 1, index));
@@ -64,15 +63,14 @@
     }
 
     function open(index) {
-        opener = links[index];
         viewer.showModal();
-        document.documentElement.style.overflow = 'hidden';
         show(index);
     }
 
     function openRequest() {
         form.action = links[current].dataset.request;
         form.hidden = false;
+        viewer.setAttribute('closedby', 'closerequest');
         message.textContent = '';
         message.className = 'photos-request-message';
         submit.hidden = false;
@@ -83,6 +81,7 @@
 
     function closeRequest() {
         form.hidden = true;
+        viewer.setAttribute('closedby', 'any');
     }
 
     image.addEventListener('load', function () {
@@ -100,11 +99,7 @@
     });
 
     viewer.addEventListener('close', function () {
-        document.documentElement.style.overflow = '';
         image.removeAttribute('src');
-        if (opener) {
-            opener.focus();
-        }
     });
 
     viewer.addEventListener('click', function (event) {

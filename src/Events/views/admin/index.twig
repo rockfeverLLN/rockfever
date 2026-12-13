@@ -88,18 +88,18 @@
         <form action="{{ path('admin.events.dates.create') }}" method="post" class="row events-new-date">
             <div class="col s12 m4">{{ field('date', '', 'Date de la soirée (ou la première)', {type: 'date', idSuffix: 'new', attributes: {required: true}}) }}</div>
             <div class="col s12 m3">
-                {{ field('until', '', 'Jusqu\'au (facultatif)', {type: 'date', idSuffix: 'new'}) }}
-                <span class="helper-text">Une date par semaine, le même jour.</span>
+                {{ field('until', '', 'Jusqu\'au (facultatif)', {type: 'date', idSuffix: 'new', attributes: {'aria-describedby': 'until-new-help'}}) }}
+                <span class="helper-text" id="until-new-help">Une date par semaine, le même jour.</span>
             </div>
             <div class="col s8 m3">{{ field('week', '', 'Semaine (ex. S1)', {idSuffix: 'new', attributes: {maxlength: 10}}) }}</div>
             <div class="col s4 m2"><button class="btn koamaru events-new-date-button">Ajouter</button></div>
         </form>
 
-        <ul class="collapsible" style="box-shadow: none; border: none">
+        <div class="collapsible events-accordion" style="box-shadow: none; border: none">
             {% for soiree in soirees %}
                 {% set event = soiree.event %}
-                <li {% if loop.first %}class="active" {% endif %}>
-                    <div class="collapsible-header" style="position: relative;">
+                <details name="events-accordion"{% if loop.first %} open{% endif %}>
+                    <summary class="collapsible-header" style="position: relative;">
                         <i class="material-icons" aria-hidden="true">event</i>{{ soiree.label }} {{ soiree.year }}
                         {% if soiree.week %}<span class="grey-text">&nbsp;· {{ soiree.week }}</span>{% endif %}
                         &nbsp;&nbsp;&nbsp;&nbsp;
@@ -117,7 +117,7 @@
                                 participants
                             </div>
                         {% endif %}
-                    </div>
+                    </summary>
                     <div class="collapsible-body">
                         <p style="margin-top: 0">
                             {% set registration = soiree.registration %}
@@ -169,11 +169,11 @@
                             </form>
                         {% endif %}
                     </div>
-                </li>
+                </details>
             {% else %}
-                <li><p>Aucune soirée à venir : ajoute les dates du prochain quadrimestre ci-dessus.</p></li>
+                <p>Aucune soirée à venir : ajoute les dates du prochain quadrimestre ci-dessus.</p>
             {% endfor %}
-        </ul>
+        </div>
     </div>
 
     <div class="fixed-action-btn">

@@ -1,9 +1,10 @@
+<header>
 <nav class="koamaru" aria-label="Menu principal">
     <div class="nav-wrapper container">
         <a href="{{ path('home') }}" class="brand-logo" aria-label="Rock Fever, accueil">Rock Fever</a>
-        <a href="#" data-target="mobile-demo" class="sidenav-trigger" aria-label="Ouvrir le menu" aria-controls="mobile-demo">
-            <i class="material-icons" aria-hidden="true">menu</i>
-        </a>
+        <button type="button" data-target="mobile-demo" class="sidenav-trigger" aria-label="Ouvrir le menu" aria-controls="mobile-demo">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
+        </button>
         {#- No "Accueil" here: the logo already leads home #}
         <ul class="right hide-on-med-and-down">
             {% if nextEventExist() %}
@@ -26,10 +27,16 @@
         </ul>
     </div>
 </nav>
+</header>
 
 {#- A div with the role, not a <nav>: base.css styles every nav as the top bar #}
 <div role="navigation" aria-label="Menu mobile">
     <ul class="sidenav" id="mobile-demo">
+        <li class="sidenav-header">
+            <button type="button" class="sidenav-close" aria-label="Fermer le menu">
+                <i class="mdi mdi-close" aria-hidden="true"></i>
+            </button>
+        </li>
         <li class="{{ isSubPath('home') ? 'active' }}">
             <a href="{{ path('home') }}">Accueil</a>
         </li>

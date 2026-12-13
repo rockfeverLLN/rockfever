@@ -135,7 +135,7 @@ function parseCss(string $css): array
             }
         }
         $body = substr($css, $open + 1, $j - $open - 2);
-        if (preg_match('/^@(media|supports|starting-style)\b/i', $prelude)) {
+        if (preg_match('/^@(media|supports|starting-style|layer)\b/i', $prelude)) {
             $items[] = ['at' => true, 'prelude' => $prelude, 'children' => parseCss($body)];
         } elseif ($prelude !== '' && $prelude[0] === '@') {
             $items[] = ['at' => true, 'prelude' => $prelude, 'body' => $body];
@@ -171,8 +171,8 @@ function splitSelectors(string $selectors): array
 function isUsed(string $selector, array $documents): bool
 {
     // Pseudo-elements and states don't exist in a static page: match the element they belong to
-    $static = preg_replace('/::?(before|after|placeholder|selection|first-line|first-letter|marker|backdrop|-webkit-[\w-]+|-moz-[\w-]+|-ms-[\w-]+)(\([^)]*\))?/i', '', $selector);
-    $static = preg_replace('/:(hover|focus|focus-within|focus-visible|active|visited|link|checked|disabled|enabled|invalid|valid|required|optional|read-only|read-write|indeterminate|target|placeholder-shown|autofill)\b/i', '', $static);
+    $static = preg_replace('/::?(before|after|placeholder|selection|first-line|first-letter|marker|backdrop|details-content|-webkit-[\w-]+|-moz-[\w-]+|-ms-[\w-]+)(\([^)]*\))?/i', '', $selector);
+    $static = preg_replace('/:(hover|focus|focus-within|focus-visible|active|visited|link|checked|disabled|enabled|invalid|valid|user-invalid|user-valid|modal|popover-open|required|optional|read-only|read-write|indeterminate|target|placeholder-shown|autofill)\b/i', '', $static);
     $static = trim($static);
     if ($static === '' || preg_match('/[>+~]$/', $static)) {
         $static .= '*';
@@ -216,8 +216,8 @@ function keepUsed(array $items, array $documents, ?string $keep = null, bool $an
                 $css .= minify($item['prelude']) . '{' . $inner . '}';
             }
         } elseif (isset($item['at'])) {
-            if (stripos($item['prelude'], '@font-face') === 0) {
-                $css .= '@font-face{' . minifyBody($item['body']) . '}';
+            if (stripos($item['prelude'], '@font-face') === 0 || stripos($item['prelude'], '@view-transition') === 0) {
+                $css .= minify($item['prelude']) . '{' . minifyBody($item['body']) . '}';
             } elseif ($animations && preg_match('/^@(-webkit-)?keyframes\b/i', $item['prelude'])) {
                 $css .= minify($item['prelude']) . '{' . minifyBody($item['body']) . '}';
             }

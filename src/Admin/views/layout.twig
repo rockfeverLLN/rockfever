@@ -1,19 +1,21 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="text-scale" content="scale"/>
     {#- Before the stylesheets, so a dark page never shows white first: the theme chosen with the top bar's button,
         else the device's (admin-dark.css). The meta tells the browser too, which paints the page's background, the
         scrollbars and the form controls in that theme before the stylesheets have loaded #}
-    <meta name="color-scheme" content="light"/>
+    <meta name="color-scheme" content="light dark"/>
     <script nonce="{{ csp_nonce }}">
         (function () {
-            var theme = null;
-            try { theme = localStorage.getItem('admin-theme'); } catch (e) {}
-            if (theme !== 'dark' && theme !== 'light') {
-                theme = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-            }
-            document.documentElement.setAttribute('data-theme', theme);
-            document.querySelector('meta[name="color-scheme"]').content = theme;
+            var stored = null;
+            try { stored = localStorage.getItem('admin-theme'); } catch (e) {}
+            var override = stored === 'dark' || stored === 'light' ? stored : null;
+            var resolved = override || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', resolved);
+            document.querySelector('meta[name="color-scheme"]').content = override || 'light dark';
         })();
     </script>
     <title>{% block title %}Rock Fever{% endblock %}</title>
@@ -25,7 +27,6 @@
     {% block css %}{% endblock %}
 
     <link rel="shortcut icon" type="image/png" href="{{ __DIR__ }}/images/favicon.png"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 </head>
 
 <body class="admin {% block bodyColor %}{% endblock %}">
@@ -42,10 +43,11 @@
 
 {% if useEditor|default(false) %}
 {#- script.js reads the French translation's URL here: www/js has no template to give it package.json's version #}
-<script nonce="{{ csp_nonce }}" src="{{ cdn('tinymce', 'tinymce.min.js') }}" id="tinymce-script"
+<script defer nonce="{{ csp_nonce }}" src="{{ cdn('tinymce', 'tinymce.min.js') }}" id="tinymce-script"
+        crossorigin="anonymous" referrerpolicy="no-referrer"
         data-language-url="{{ cdn('tinymce-i18n', 'langs7/fr_FR.js') }}"></script>
 {% endif %}
 {% block js %}{% endblock %}
-<script nonce="{{ csp_nonce }}" type="text/javascript" src="{{ asset('/js/script.js') }}"></script>
+<script defer nonce="{{ csp_nonce }}" src="{{ asset('/js/script.js') }}"></script>
 </body>
 </html>

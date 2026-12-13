@@ -50,7 +50,8 @@ class FormExtension extends \Twig\Extension\AbstractExtension
             $class .= ' has-danger';
             $attributes['class'] .= ' form-control-danger';
             $attributes['aria-invalid'] = 'true';
-            $attributes['aria-describedby'] = "$id-error";
+            $existing = trim((string)($attributes['aria-describedby'] ?? ''));
+            $attributes['aria-describedby'] = $existing ? "$existing $id-error" : "$id-error";
         }
 
         if ($type === 'textarea') {

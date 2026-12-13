@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="text-scale" content="scale"/>
     <title>{% block title %}Galerie - Rock Fever{% endblock %}</title>
 
     <style>
@@ -11,14 +14,15 @@
     <link  href="{{ asset('/css/style.css') }}" rel="stylesheet"/>
     <link rel="shortcut icon" type="image/png" href="{{ __DIR__ }}/images/favicon.png"/>
     <link rel="apple-touch-icon" href="{{ __DIR__ }}/images/apple-touch-icon.png"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 </head>
 <body class="admin">
+<header>
 <nav class="koamaru" aria-label="Galerie">
     <div class="nav-wrapper container">
         <a href="{{ path('home') }}" class="brand-logo">Galerie</a>
     </div>
 </nav>
+</header>
 <main>
     <div class="container">
         {% include 'flash.twig' %}
@@ -27,6 +31,6 @@
     {% endblock %}
 </main>
 
-<script nonce="{{ csp_nonce }}" type="text/javascript" src="{{ asset('/js/script.js') }}"></script>
+<script defer nonce="{{ csp_nonce }}" src="{{ asset('/js/script.js') }}"></script>
 </body>
 </html>

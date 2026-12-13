@@ -11,6 +11,10 @@
 
 /* Dark pages, like a photographer's gallery: the photos are what you see. Between the site's menu and footer */
 
+.photos-dark {
+    color-scheme: dark;
+}
+
 .photos-dark > main {
     color: #e6e6e6;
     background: #000;
@@ -161,6 +165,14 @@
 .site .photos-input:focus {
     outline: 2px solid var(--photos-blue);
     outline-offset: 1px;
+}
+
+.site .photos-input:user-invalid {
+    border-color: #c62828;
+}
+
+.site .photos-lock .photos-input:user-invalid {
+    border-color: #ff8a80;
 }
 
 .site textarea.photos-input {
@@ -347,25 +359,56 @@
 
 /* One album */
 
-.photos-crumbs {
+nav.photos-crumbs {
+    width: auto;
+    height: auto;
+    line-height: 1.5;
     padding: 48px 0 0;
     font-size: 1.15rem;
     color: #d0d0d0;
+    background: transparent;
+    box-shadow: none;
 }
 
-.photos-crumbs a {
+nav.photos-crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+nav.photos-crumbs li {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+nav.photos-crumbs li + li::before {
+    content: ">" / "";
+    color: #d0d0d0;
+}
+
+nav.photos-crumbs a {
+    display: inline;
+    padding: 0;
+    font-size: inherit;
     color: inherit;
     text-decoration: underline;
     text-underline-offset: 4px;
     text-decoration-thickness: 1px;
 }
 
-.photos-crumbs a:hover {
+nav.photos-crumbs a[aria-current="page"] {
+    text-decoration: none;
     color: #fff;
 }
 
-.photos-crumbs span[aria-hidden] {
-    margin: 0 10px;
+nav.photos-crumbs a:hover {
+    color: #fff;
+    background: transparent;
 }
 
 .photos-album-header {
@@ -448,6 +491,11 @@
     break-inside: avoid;
     margin: 0 0 24px;
     background: #161616;
+}
+
+.photos-tile:nth-child(n+13) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 320px;
 }
 
 .photos-tile a {
@@ -629,8 +677,14 @@
     flex-direction: column;
 }
 
+.photos-viewer:modal {
+    overscroll-behavior: contain;
+}
+
 .photos-viewer::backdrop {
     background: #000;
+    overflow: hidden;
+    overscroll-behavior: contain;
 }
 
 .photos-viewer-bar {
@@ -734,7 +788,8 @@
         width: 1px;
         height: 1px;
         overflow: hidden;
-        clip: rect(0 0 0 0);
+        clip-path: inset(50%);
+        white-space: nowrap;
     }
 
     .photos-viewer-stage {
@@ -752,6 +807,7 @@
     margin: 0 auto;
     padding: 24px;
     overflow-y: auto;
+    color-scheme: light;
     color: var(--photos-text);
     background: #fff;
     border-radius: 16px 16px 0 0;

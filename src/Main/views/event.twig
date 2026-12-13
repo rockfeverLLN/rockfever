@@ -6,7 +6,6 @@
 
 {% block head %}
     {#- Schema.org event so search engines and assistants can show the date, place, prices and sign-up #}
-    <link rel="preload" as="image" href="{{ __DIR__ }}/images/body/bg.jxl" type="image/jxl" fetchpriority="high"/>
     {{ soireesJsonLd([soiree]) }}
 {% endblock %}
 
@@ -48,49 +47,49 @@
             </div>
         </div>
         <div class="parallax">
-            <picture><source srcset="{{ __DIR__ }}/images/body/bg.jxl" type="image/jxl"><img src="{{ __DIR__ }}/images/body/bg.webp" alt="People dancing rock" width="1412" height="793" fetchpriority="high"></picture>
+            <picture><source srcset="{{ __DIR__ }}/images/body/bg.jxl" type="image/jxl"><img src="{{ __DIR__ }}/images/body/bg.webp" alt="" width="1412" height="793" fetchpriority="high"></picture>
         </div>
     </div>
 
     {%- set time = soiree.start|date('H:i', false)|replace({':': 'h'}) %}
     <div class="container center white-text event-details">
         <span class="spaced-item">
-            <nobr>
+            <span class="nowrap">
                 <i class="mdi mdi-calendar" aria-hidden="true"></i> <time datetime="{{ soiree.start|date('c', false) }}">{{ soiree.label }} {{ soiree.year }}</time>
-            </nobr>
+            </span>
         </span>
         {% if soiree.waltzTime or soiree.rockTime %}
             {% if soiree.waltzTime %}
             <span class="spaced-item">
-                <nobr>
+                <span class="nowrap">
                     <i class="mdi mdi-clock" aria-hidden="true"></i> {{ soiree.waltzTime|replace({':': 'h'}) }} (valse)
-                </nobr>
+                </span>
             </span>
             {% endif %}
             {% if soiree.rockTime %}
             <span class="spaced-item">
-                <nobr>
+                <span class="nowrap">
                     <i class="mdi mdi-clock" aria-hidden="true"></i> {{ soiree.rockTime|replace({':': 'h'}) }} (rock)
-                </nobr>
+                </span>
             </span>
             {% endif %}
         {% else %}
             <span class="spaced-item">
-                <nobr>
+                <span class="nowrap">
                     <i class="mdi mdi-clock" aria-hidden="true"></i> {{ time }} – {{ soiree.end|date('H:i', false)|replace({':': 'h'}) }}
-                </nobr>
+                </span>
             </span>
         {% endif %}
         <span class="spaced-item">
-            <nobr>
+            <span class="nowrap">
                 <i class="mdi mdi-map-marker" aria-hidden="true"></i> {{ soiree.place }}
-            </nobr>
+            </span>
         </span>
         <span class="spaced-item">
-            <nobr>
+            <span class="nowrap">
                 <i class="mdi mdi-credit-card" aria-hidden="true"></i>
                 {%- if soiree.prices %} {{ soiree.prices.online }}&nbsp;€ en t’inscrivant, {{ soiree.prices.door }}&nbsp;€ sur place{% else %} {{ soiree.priceText }}{% endif %}
-            </nobr>
+            </span>
         </span>
         <br>
         <span class="event-reminder">
@@ -106,24 +105,38 @@
 
     <div class="event-links">
     {% if soiree.facebookLink %}
-        <a href="{{ soiree.facebookLink }}" class="event-link blue darken-4" target="_blank">Événement Facebook</a>
+        <a href="{{ soiree.facebookLink }}" class="event-link blue darken-4" target="_blank" rel="noopener">Événement Facebook</a>
     {% else %}
-        <a href="{{ setting('FACEBOOK_URL') }}" class="event-link blue darken-4" target="_blank">Notre page Facebook</a>
+        <a href="{{ setting('FACEBOOK_URL') }}" class="event-link blue darken-4" target="_blank" rel="noopener">Notre page Facebook</a>
     {% endif %}
     </div>
 
     {#- Right after a sign-up (EventAction queues the sign_up event, bots don't get it): a popup to put the soirée in
         their calendar, so they don't forget it. script.js opens it (data-open-on-load), and its links close it #}
     {% if flash('event') == 'sign_up' %}
-        <dialog id="signupCalendar" class="modal signup-calendar" data-open-on-load>
+        {% set signedUpCount = (flash('sign_up_count') ?: 1) + 0 %}
+        {% set signedUpNames = flash('sign_up_names') ? flash('sign_up_names')|split("\n") : [] %}
+        <dialog id="signupCalendar" class="modal signup-calendar" closedby="any" data-open-on-load>
             <div class="modal-content">
                 <button type="button" class="modal-close signup-calendar-x" aria-label="Fermer">
                     <i class="mdi mdi-close" aria-hidden="true"></i>
                 </button>
                 <i class="mdi mdi-calendar-plus signup-calendar-icon" aria-hidden="true"></i>
                 <h2>C’est noté&#8239;!</h2>
-                <p>Tu es sur la liste de la soirée du <strong>{{ soiree.label|lower }}</strong>, à {{ time }} au {{ soiree.place }}.
-                    {%- if soiree.prices %} Tu paieras {{ soiree.prices.online }}&nbsp;€ à l’entrée.{% endif %}</p>
+                {% if signedUpCount > 1 %}
+                    <p>Vous êtes <strong>{{ signedUpCount }}</strong> sur la liste de la soirée du <strong>{{ soiree.label|lower }}</strong>, à {{ time }} au {{ soiree.place }}.
+                        {%- if soiree.prices %} L’entrée est de {{ soiree.prices.online }}&nbsp;€ par personne sur place.{% endif %}</p>
+                    {% if signedUpNames %}
+                        <ul class="signup-calendar-names" aria-label="Personnes inscrites">
+                            {% for name in signedUpNames %}
+                                <li>{{ name }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                {% else %}
+                    <p>Tu es sur la liste de la soirée du <strong>{{ soiree.label|lower }}</strong>, à {{ time }} au {{ soiree.place }}.
+                        {%- if soiree.prices %} Tu paieras {{ soiree.prices.online }}&nbsp;€ à l’entrée.{% endif %}</p>
+                {% endif %}
                 <p>Ajoute-la à ton calendrier pour ne pas l’oublier&nbsp;:</p>
                 <div class="soiree-actions">
                     <a href="{{ path('calendar.event', {date: soiree.date}) }}" class="btn koamaru waves-effect waves-light" autofocus
