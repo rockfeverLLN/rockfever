@@ -1677,13 +1677,23 @@ table tbody tr td .input-field {
 }
 
 .footer-social-icons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     margin: 0 0 15px 0;
     font-size: 32px;
     line-height: 1;
 }
 
-.footer-social-icons a + a {
-    margin-left: 10px;
+.footer-social-icons a {
+    display: inline-flex;
+    align-items: center;
+}
+
+.footer-social-icons svg {
+    width: 1em;
+    height: 1em;
+    display: block;
 }
 
 /* The legal texts' sub-headings: h3s for the outline, at the size of the h6s the editor makes */
