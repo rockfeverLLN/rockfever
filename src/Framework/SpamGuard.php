@@ -34,18 +34,18 @@ class SpamGuard
     }
 
     /**
-     * Whether the visitor already sent the form $max times in the last $seconds
+     * Whether adding $adding more submissions would exceed $max in the last $seconds
      */
-    public function isTooMany(ServerRequestInterface $request, string $scope, int $max, int $seconds) : bool
+    public function isTooMany(ServerRequestInterface $request, string $scope, int $max, int $seconds, int $adding = 1) : bool
     {
-        return $this->throttle->isBlocked($request, $scope, $max, $seconds);
+        return $this->throttle->isBlocked($request, $scope, $max, $seconds, $adding);
     }
 
     /**
-     * Counts a form the visitor sent
+     * Counts one or more submissions the visitor sent
      */
-    public function sent(ServerRequestInterface $request, string $scope, int $seconds) : void
+    public function sent(ServerRequestInterface $request, string $scope, int $seconds, int $count = 1) : void
     {
-        $this->throttle->fail($request, $scope, $seconds);
+        $this->throttle->fail($request, $scope, $seconds, $count);
     }
 }
