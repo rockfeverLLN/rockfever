@@ -445,6 +445,10 @@ html[data-theme="dark"] .theme-toggle .when-light {
     display: none;
 }
 
+html[data-theme="dark"] .sidenav-close:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
 /* Printed lists stay black on white */
 @media print {
     html[data-theme="dark"],

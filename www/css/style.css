@@ -4,7 +4,7 @@
     font-style: normal;
     font-weight: 400;
     font-display: block;
-    src: url(/fonts/material-icons.woff2?v=7ca7a193) format('woff2');
+    src: url(/fonts/material-icons.woff2?v=6b407021) format('woff2');
 }
 
 .material-icons {
@@ -1457,6 +1457,8 @@ ul.next-event-infos:last-child {
 }
 
 .dashboard-next {
+    display: flex;
+    flex-direction: column;
     border: none;
     box-shadow: 0 18px 40px rgba(3, 41, 81, 0.25);
     color: #ffffff;
@@ -1471,6 +1473,10 @@ ul.next-event-infos:last-child {
     opacity: .6;
 }
 
+.dashboard-next .next-event-infos {
+    margin-bottom: 20px;
+}
+
 .dashboard-next .next-event-infos b {
     font-weight: 600;
     opacity: .75;
@@ -1481,7 +1487,7 @@ ul.next-event-infos:last-child {
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-    margin-top: 20px;
+    margin-top: auto;
     padding-top: 16px;
     border-top: 1px solid rgba(255, 255, 255, 0.18);
 }
@@ -2573,6 +2579,25 @@ table tbody tr td .input-field {
     margin: 16px 0 0;
 }
 
+.events-empty {
+    margin: 24px 0;
+    padding: 36px 24px;
+    border: 1px dashed rgba(127, 127, 127, 0.35);
+    border-radius: 12px;
+    background: rgba(127, 127, 127, 0.04);
+    text-align: center;
+}
+
+.events-empty .mdi {
+    font-size: 32px;
+    opacity: 0.55;
+    margin-bottom: 8px;
+}
+
+.events-empty p {
+    margin: 4px 0 0;
+}
+
 /* Its "Réglages des soirées": one line that sums them up, the form once opened. A card for each kind of setting,
    two side by side on a wide screen */
 .events-settings {
@@ -3560,7 +3585,7 @@ a.event-list-stat:hover, a.event-list-stat:focus-visible {
     font-style: normal;
     font-weight: 400;
     font-display: block;
-    src: url(/fonts/mdi.woff2?v=7830d442) format('woff2');
+    src: url(/fonts/mdi.woff2?v=1783e77c) format('woff2');
 }
 
 .mdi:before {

@@ -81,6 +81,14 @@ options.name_IDs = ['*']
 s = subset.Subsetter(options)
 s.populate(unicodes=[int(code, 16) for code in icons.values()])
 s.subset(font)
+# @mdi/font gives every glyph a left side bearing of 0 although its outline starts further right. Browsers line the
+# outline's left edge up with that bearing, which draws every icon off-center to the left (e.g. play, close, lock)
+glyf, hmtx = font['glyf'], font['hmtx']
+for name in font.getGlyphOrder():
+    glyph = glyf[name]
+    if glyph.numberOfContours:
+        glyph.recalcBounds(glyf)
+        hmtx[name] = (hmtx[name][0], glyph.xMin)
 font.flavor = 'woff2'
 font.save(font_dst)
 
