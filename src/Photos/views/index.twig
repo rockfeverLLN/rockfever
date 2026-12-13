@@ -41,7 +41,7 @@
                                 <span class="photos-album-title">{{ album.title }}</span>
                                 <span class="photos-album-meta">
                                     {% if album.eventDate %}{{ album.eventDate|date('j/n/Y')|dateToText }} · {% endif %}
-                                    {{- album.photoCount }} photo{{ album.photoCount > 1 ? 's' }}{% if album.photographer or album.photographerInstagram %} · par {{ album.photographer ?: '@' ~ album.photographerInstagramHandle }}{% endif %}
+                                    {{- album.photoCount }} photo{{ album.photoCount > 1 ? 's' }}{% if album.photographers|length %} · par {% for p in album.photographers %}{% if not loop.first %}{{ loop.last ? ' et ' : ', ' }}{% endif %}{{ p.name ?: '@' ~ p.handle }}{% endfor %}{% endif %}
                                 </span>
                             </a>
                         </li>

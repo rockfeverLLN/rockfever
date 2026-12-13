@@ -22,16 +22,19 @@
         <header class="photos-album-header">
             <div>
                 <h1>{{ album.title }}</h1>
-                {% if album.photographer or album.photographerInstagram %}
-                    <p>par {% if album.photographerInstagram -%}
-                        <a class="photos-photographer" href="{{ album.photographerInstagram }}" target="_blank" rel="noopener">
-                            <span>{{ album.photographer ?: '@' ~ album.photographerInstagramHandle }}</span>
-                            <i class="mdi mdi-instagram" aria-hidden="true"></i>
-                            <span class="sr-only"> sur Instagram</span>
-                        </a>
-                    {%- else -%}
-                        {{ album.photographer }}
-                    {%- endif %}</p>
+                {% if album.photographers|length %}
+                    <p>par {% for p in album.photographers -%}
+                        {%- if not loop.first %}{{ loop.last ? ' et ' : ', ' }}{% endif -%}
+                        {%- if p.instagram -%}
+                            <a class="photos-photographer" href="{{ p.instagram }}" target="_blank" rel="noopener">
+                                <span>{{ p.name ?: '@' ~ p.handle }}</span>
+                                <i class="mdi mdi-instagram" aria-hidden="true"></i>
+                                <span class="sr-only"> sur Instagram</span>
+                            </a>
+                        {%- else -%}
+                            {{ p.name }}
+                        {%- endif -%}
+                    {%- endfor %}</p>
                 {% endif %}
             </div>
             {% if zip and photos|length %}

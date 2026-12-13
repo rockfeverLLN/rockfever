@@ -14,41 +14,79 @@ class AlbumParams
 {
     const ERROR = 'Donne un titre et une collection à l\'album (100 caractères au plus), un compte Instagram valide ou aucun, et un mot de passe de 4 à 100 caractères ou aucun';
 
+    const MAX_PHOTOGRAPHERS = 20;
+
     /**
-     * @return array|null The fields, or null if the title or the collection is missing, the Instagram invalid, or the password too short
+     * @return array|null The fields (including 'photographers' list for AlbumTable::savePhotographers), or null if invalid
      */
     public static function fromRequest(ServerRequestInterface $request) : ?array
     {
         $body = $request->getParsedBody() ?? [];
         $params = [];
-        foreach (['title', 'collection', 'photographer', 'photographer_instagram', 'password'] as $key) {
+        foreach (['title', 'collection', 'password'] as $key) {
             $params[$key] = is_string($body[$key] ?? null) ? trim($body[$key]) : '';
         }
         $validator = (new Validator($params))
             ->notEmpty('title', 'collection')
             ->length('title', null, 100)
-            ->length('collection', null, 100)
-            ->length('photographer', null, 100);
+            ->length('collection', null, 100);
         if ($params['password'] !== '') {
             $validator->length('password', 4, 100);
         }
         if (!$validator->isValid()) {
             return null;
         }
-        $instagram = self::parseInstagram($params['photographer_instagram']);
-        unset($params['photographer_instagram']);
-        if ($instagram === false) {
+        $photographers = self::parsePhotographers($body);
+        if ($photographers === null) {
             return null;
         }
-        $storedPhotographer = Album::formatPhotographer($params['photographer'], $instagram);
-        if ($storedPhotographer !== null && mb_strlen($storedPhotographer) > 100) {
-            return null;
-        }
-        $params['photographer'] = $storedPhotographer;
+        $params['photographer'] = Album::summarizePhotographers($photographers);
+        $params['photographers'] = $photographers;
         $params['password'] = $params['password'] ?: null;
         $event = $body['event_id'] ?? '';
         $params['event_id'] = is_string($event) && ctype_digit($event) ? (int) $event : null;
         return $params;
+    }
+
+    /**
+     * Reads photographers[] + photographer_instagrams[] (or legacy single photographer + photographer_instagram)
+     * @return array<int, array{name: ?string, handle: ?string}>|null
+     */
+    private static function parsePhotographers(array $body) : ?array
+    {
+        if (isset($body['photographers']) && is_array($body['photographers'])) {
+            $names = array_values($body['photographers']);
+            $instagrams = isset($body['photographer_instagrams']) && is_array($body['photographer_instagrams'])
+                ? array_values($body['photographer_instagrams'])
+                : [];
+        } else {
+            $names = [is_string($body['photographer'] ?? null) ? $body['photographer'] : ''];
+            $instagrams = [is_string($body['photographer_instagram'] ?? null) ? $body['photographer_instagram'] : ''];
+        }
+        $count = max(count($names), count($instagrams));
+        $photographers = [];
+        for ($i = 0; $i < $count; $i++) {
+            $name = is_string($names[$i] ?? null) ? trim($names[$i]) : '';
+            $rawInstagram = is_string($instagrams[$i] ?? null) ? trim($instagrams[$i]) : '';
+            if ($name === '' && $rawInstagram === '') {
+                continue;
+            }
+            if (mb_strlen($name) > 100) {
+                return null;
+            }
+            $handle = self::parseInstagram($rawInstagram);
+            if ($handle === false) {
+                return null;
+            }
+            $photographers[] = [
+                'name' => $name !== '' ? $name : null,
+                'handle' => $handle,
+            ];
+            if (count($photographers) > self::MAX_PHOTOGRAPHERS) {
+                return null;
+            }
+        }
+        return $photographers;
     }
 
     /**

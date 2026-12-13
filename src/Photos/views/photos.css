@@ -432,6 +432,7 @@ nav.photos-crumbs a:hover {
 .photos-album-header p {
     margin: 2px 0 0;
     font-size: 0.85rem;
+    line-height: 1.7;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--photos-dark-muted);

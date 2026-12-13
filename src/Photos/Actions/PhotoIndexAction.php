@@ -46,7 +46,8 @@ class PhotoIndexAction
     {
         $collections = [];
         $unlocked = [];
-        foreach ($this->albumTable->findAllWithCovers()->fetchAll() as $album) {
+        $albums = $this->albumTable->attachPhotographers($this->albumTable->findAllWithCovers()->fetchAll());
+        foreach ($albums as $album) {
             // Albums without photos aren't listed
             if ($album->photoCount > 0) {
                 $collections[$album->collection][] = $album;

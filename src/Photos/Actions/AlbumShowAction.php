@@ -86,6 +86,7 @@ class AlbumShowAction
         if (!$this->access->canView($request, $album)) {
             return $this->passwordForm($album);
         }
+        $this->albumTable->attachPhotographers([$album]);
         $sections = $this->photoTable->findSections($album->id);
         $section = $request->getQueryParams()['onglet'] ?? null;
         if (!in_array($section, $sections, true)) {
