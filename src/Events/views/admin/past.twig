@@ -16,6 +16,7 @@
             {% endfor %}
             par page
         </p>
+        {% if items|length %}
         <div class="collapsible events-accordion" style="box-shadow: none; border: none">
             {% for event in items %}
                 <details name="events-accordion">
@@ -33,10 +34,14 @@
                         {% include '@events/admin/actions.twig' %}
                     </div>
                 </details>
-            {% else %}
-                <p>Aucun événement passé.</p>
             {% endfor %}
         </div>
+        {% else %}
+            <div class="events-empty">
+                <i class="mdi mdi-calendar" aria-hidden="true"></i>
+                <p><strong>Aucun événement passé</strong></p>
+            </div>
+        {% endif %}
         {{ paginate(items, 'admin.events.past', {}, perPage == choices|first ? {} : {n: perPage}) }}
     </div>
 {% endblock %}
