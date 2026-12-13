@@ -490,16 +490,13 @@ nav.photos-crumbs a:hover {
     list-style: none;
 }
 
+/* No content-visibility: auto on tiles: its placeholder height rebalances the CSS columns as you scroll, making
+   photos jump between columns. Each <img> already reserves its exact aspect ratio */
 .photos-tile {
     position: relative;
     break-inside: avoid;
     margin: 0 0 24px;
     background: #161616;
-}
-
-.photos-tile:nth-child(n+13) {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 320px;
 }
 
 .photos-tile a {

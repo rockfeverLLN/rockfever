@@ -42,12 +42,13 @@
 </main>
 
 {% if useEditor|default(false) %}
-{#- script.js reads the French translation's URL here: www/js has no template to give it package.json's version #}
+{#- admin.js reads the French translation's URL here: www/js has no template to give it package.json's version #}
 <script defer nonce="{{ csp_nonce }}" src="{{ cdn('tinymce', 'tinymce.min.js') }}" id="tinymce-script"
         crossorigin="anonymous" referrerpolicy="no-referrer"
         data-language-url="{{ cdn('tinymce-i18n', 'langs7/fr_FR.js') }}"></script>
 {% endif %}
 {% block js %}{% endblock %}
 <script defer nonce="{{ csp_nonce }}" src="{{ asset('/js/script.js') }}"></script>
+<script defer nonce="{{ csp_nonce }}" src="{{ asset('/js/admin.js') }}"></script>
 </body>
 </html>

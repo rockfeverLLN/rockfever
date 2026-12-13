@@ -1,6 +1,6 @@
 <li class="{{ isSubPath('admin.events.index') ? 'active' }}">
-    <a href="{{ path('admin.events.index') }}">Événements</a>
+    <a href="{{ path('admin.events.index') }}"{% if isSubPath('admin.events.index') %} aria-current="page"{% endif %}>Événements</a>
 </li>
 <li class="{{ isSubPath('admin.statistics') ? 'active' }}">
-    <a href="{{ path('admin.statistics') }}">Statistiques</a>
+    <a href="{{ path('admin.statistics') }}"{% if isSubPath('admin.statistics') %} aria-current="page"{% endif %}>Statistiques</a>
 </li>

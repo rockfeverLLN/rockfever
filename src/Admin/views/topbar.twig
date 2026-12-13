@@ -2,7 +2,7 @@
 <nav class="koamaru admin-nav" aria-label="Menu principal">
     <div class="nav-wrapper container">
         <a href="{{ path(isPhotographer() ? 'admin.photos.index' : 'admin.dashboard') }}" class="brand-logo">Administration</a>
-        <button type="button" data-target="sidenav" class="sidenav-trigger" aria-label="Menu" aria-controls="sidenav">
+        <button type="button" commandfor="sidenav" command="show-modal" class="sidenav-trigger" aria-label="Menu" aria-controls="sidenav">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
         </button>
         <ul class="right hide-on-med-and-down">
@@ -32,46 +32,48 @@
 </nav>
 </header>
 
-{#- A div with the role, not a <nav>: base.css styles every nav as the top bar #}
-<div role="navigation" aria-label="Menu mobile">
-    <ul class="sidenav" id="sidenav">
-        <li class="sidenav-header">
-            <button type="button" class="sidenav-close" aria-label="Fermer le menu">
-                <i class="mdi mdi-close" aria-hidden="true"></i>
-            </button>
-        </li>
-        {% if not isPhotographer() %}
-        <li class="{{ isSubPath('admin.dashboard') ? 'active' }}"><a href="{{ path('admin.dashboard') }}">Tableau de bord</a></li>
-        {% if isAdmin() %}
-            <li class="{{ isSubPath('admin.about.index') ? 'active' }}">
-                <a href="{{ path('admin.about.index') }}">A propos</a>
+{#- Native modal <dialog> drawer (commandfor/command + closedby="any"); div with role="navigation" since base.css styles every <nav> as the top bar #}
+<dialog class="sidenav" id="sidenav" closedby="any" aria-label="Menu mobile">
+    <div role="navigation" aria-label="Menu mobile">
+        <ul>
+            <li class="sidenav-header">
+                <button type="button" commandfor="sidenav" command="close" class="sidenav-close" aria-label="Fermer le menu">
+                    <i class="mdi mdi-close" aria-hidden="true"></i>
+                </button>
             </li>
-            <li class="{{ isSubPath('admin.music.index') ? 'active' }}">
-                <a href="{{ path('admin.music.index') }}">Musiques</a>
+            {% if not isPhotographer() %}
+            <li class="{{ isSubPath('admin.dashboard') ? 'active' }}"><a href="{{ path('admin.dashboard') }}"{% if isSubPath('admin.dashboard') %} aria-current="page"{% endif %}>Tableau de bord</a></li>
+            {% if isAdmin() %}
+                <li class="{{ isSubPath('admin.about.index') ? 'active' }}">
+                    <a href="{{ path('admin.about.index') }}"{% if isSubPath('admin.about.index') %} aria-current="page"{% endif %}>A propos</a>
+                </li>
+                <li class="{{ isSubPath('admin.music.index') ? 'active' }}">
+                    <a href="{{ path('admin.music.index') }}"{% if isSubPath('admin.music.index') %} aria-current="page"{% endif %}>Musiques</a>
+                </li>
+                <li class="{{ isSubPath('admin.roles.index') ? 'active' }}">
+                    <a href="{{ path('admin.roles.index') }}"{% if isSubPath('admin.roles.index') %} aria-current="page"{% endif %}>Utilisateurs</a>
+                </li>
+                <li class="{{ isSubPath('admin.values.index') ? 'active' }}">
+                    <a href="{{ path('admin.values.index') }}"{% if isSubPath('admin.values.index') %} aria-current="page"{% endif %}>Réglages</a>
+                </li>
+            {% endif %}
+            <li class="{{ isSubPath('admin.events.index') ? 'active' }}">
+                <a href="{{ path('admin.events.index') }}"{% if isSubPath('admin.events.index') %} aria-current="page"{% endif %}>Événements</a>
             </li>
-            <li class="{{ isSubPath('admin.roles.index') ? 'active' }}">
-                <a href="{{ path('admin.roles.index') }}">Utilisateurs</a>
+            {% endif %}
+            <li class="{{ isSubPath('admin.photos.index') ? 'active' }}">
+                <a href="{{ path('admin.photos.index') }}"{% if isSubPath('admin.photos.index') %} aria-current="page"{% endif %}>Photos</a>
             </li>
-            <li class="{{ isSubPath('admin.values.index') ? 'active' }}">
-                <a href="{{ path('admin.values.index') }}">Réglages</a>
+            <li>
+                <button type="button" class="theme-toggle">
+                    <span class="when-light">Mode sombre</span><span class="when-dark">Mode clair</span>
+                </button>
             </li>
-        {% endif %}
-        <li class="{{ isSubPath('admin.events.index') ? 'active' }}">
-            <a href="{{ path('admin.events.index') }}">Événements</a>
-        </li>
-        {% endif %}
-        <li class="{{ isSubPath('admin.photos.index') ? 'active' }}">
-            <a href="{{ path('admin.photos.index') }}">Photos</a>
-        </li>
-        <li>
-            <button type="button" class="theme-toggle">
-                <span class="when-light">Mode sombre</span><span class="when-dark">Mode clair</span>
-            </button>
-        </li>
-        <li>
-            <form action="{{ path('auth.logout') }}" method="post" class="logout-form">
-                <button type="submit">Se déconnecter</button>
-            </form>
-        </li>
-    </ul>
-</div>
+            <li>
+                <form action="{{ path('auth.logout') }}" method="post" class="logout-form">
+                    <button type="submit">Se déconnecter</button>
+                </form>
+            </li>
+        </ul>
+    </div>
+</dialog>

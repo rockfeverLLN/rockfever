@@ -22,7 +22,8 @@
                     enregistré tout de suite, et la suivante arrive. Le nom en gras est celui qui sera gardé.
                 </p>
                 {% if suggestions.sure > 0 %}
-                    <form method="post" action="{{ path('admin.statistics.names.save') }}" class="name-pairs-sure">
+                    <form method="post" action="{{ path('admin.statistics.names.save') }}" class="name-pairs-sure"
+                          data-confirm="Regrouper toutes ces paires ? Chaque choix pourra être annulé en bas de la page.">
                         <p>
                             <strong>{{ suggestions.sure }} paire{{ suggestions.sure > 1 ? 's' }} sans grand doute</strong> :
                             les mêmes lettres coupées autrement, ou un prénom et un nom inversés, quand un seul des deux

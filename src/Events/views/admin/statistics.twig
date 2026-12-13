@@ -21,12 +21,12 @@
             <div class="col s12 m6">
                 <div class="row stat-grid">
                     <div class="col s6">
-                        <div class="card card-statistics green white-text">
-                            <i class="material-icons stat-back activator" aria-hidden="true">done</i>
-                            <span class="activator stat">{{ here + vip + improvised }}</span>
-                            <button type="button" class="activator card-reveal-trigger" aria-expanded="false" aria-label="Personnes présentes : voir les pourcentages">Personnes présentes</button>
-                            <div class="card-reveal green" style="overflow: hidden">
-                                <button type="button" class="card-title card-reveal-close" aria-label="Fermer les pourcentages">Pourcentages <i class="material-icons right" aria-hidden="true">close</i></button>
+                        <div class="card card-statistics green white-text" style="anchor-name: --stat-present">
+                            <i class="material-icons stat-back" aria-hidden="true">done</i>
+                            <span class="stat">{{ here + vip + improvised }}</span>
+                            <button type="button" class="activator card-reveal-trigger" popovertarget="stat-reveal-present" aria-label="Personnes présentes : voir les pourcentages">Personnes présentes</button>
+                            <div id="stat-reveal-present" popover class="card-reveal green white-text" style="position-anchor: --stat-present">
+                                <button type="button" class="card-title card-reveal-close" popovertarget="stat-reveal-present" popovertargetaction="hide" aria-label="Fermer les pourcentages">Pourcentages <i class="material-icons right" aria-hidden="true">close</i></button>
                                 <p style="margin-top: 3px">
                                     {% if (vip+here+improvised) == 0 %}
                                         0 % pré-inscrits <br>
@@ -43,12 +43,12 @@
                     </div>
 
                     <div class="col s6">
-                        <div class="card card-statistics koamaru white-text">
-                            <i class="material-icons stat-back activator" aria-hidden="true">attach_money</i>
-                            <span class="stat activator">{{ improvised * 3 + here * 2 }}<span class="sr-only"> €</span></span>
-                            <button type="button" class="activator card-reveal-trigger" aria-expanded="false" aria-label="Revenus estimés : voir les détails">Revenus estimés</button>
-                            <div class="card-reveal koamaru" style="overflow: hidden">
-                                <button type="button" class="card-title card-reveal-close" aria-label="Fermer les détails">Détails <i class="material-icons right" aria-hidden="true">close</i></button>
+                        <div class="card card-statistics koamaru white-text" style="anchor-name: --stat-revenue">
+                            <i class="material-icons stat-back" aria-hidden="true">attach_money</i>
+                            <span class="stat">{{ improvised * 3 + here * 2 }}<span class="sr-only"> €</span></span>
+                            <button type="button" class="activator card-reveal-trigger" popovertarget="stat-reveal-revenue" aria-label="Revenus estimés : voir les détails">Revenus estimés</button>
+                            <div id="stat-reveal-revenue" popover class="card-reveal koamaru white-text" style="position-anchor: --stat-revenue">
+                                <button type="button" class="card-title card-reveal-close" popovertarget="stat-reveal-revenue" popovertargetaction="hide" aria-label="Fermer les détails">Détails <i class="material-icons right" aria-hidden="true">close</i></button>
                                 <p style="margin-top: 3px">
                                     {{ here * 2 }} € pré-inscrits <br>
                                     {{ improvised * 3 }} € improvistes

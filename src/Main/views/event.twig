@@ -116,13 +116,13 @@
     {% if flash('event') == 'sign_up' %}
         {% set signedUpCount = (flash('sign_up_count') ?: 1) + 0 %}
         {% set signedUpNames = flash('sign_up_names') ? flash('sign_up_names')|split("\n") : [] %}
-        <dialog id="signupCalendar" class="modal signup-calendar" closedby="any" data-open-on-load>
+        <dialog id="signupCalendar" class="modal signup-calendar" closedby="any" data-open-on-load aria-labelledby="signupCalendar-title">
             <div class="modal-content">
-                <button type="button" class="modal-close signup-calendar-x" aria-label="Fermer">
+                <button type="button" commandfor="signupCalendar" command="close" class="modal-close signup-calendar-x" aria-label="Fermer">
                     <i class="mdi mdi-close" aria-hidden="true"></i>
                 </button>
                 <i class="mdi mdi-calendar-plus signup-calendar-icon" aria-hidden="true"></i>
-                <h2>C’est noté&#8239;!</h2>
+                <h2 id="signupCalendar-title">C’est noté&#8239;!</h2>
                 {% if signedUpCount > 1 %}
                     <p>Vous êtes <strong>{{ signedUpCount }}</strong> sur la liste de la soirée du <strong>{{ soiree.label|lower }}</strong>, à {{ time }} au {{ soiree.place }}.
                         {%- if soiree.prices %} L’entrée est de {{ soiree.prices.online }}&nbsp;€ par personne sur place.{% endif %}</p>

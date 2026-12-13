@@ -13,17 +13,19 @@
         {#- Forms, not links: the routes only take POST, which CsrfMiddleware checks #}
         {% if event.closed %}
             <form style="display: inline" action="{{ path('admin.events.open', {id: event.id}) }}" method="post">
-                <button type="submit" class="orange-text tooltipped event-button" data-position="top"
+                <button type="submit" class="orange-text tooltipped event-button lock-toggle" data-position="top"
                         data-tooltip="Réouvrir les inscriptions" aria-label="Réouvrir les inscriptions de {{ event.title }}">
-                    <i class="mdi mdi-lock" aria-hidden="true"></i>
+                    <i class="mdi mdi-lock when-idle" aria-hidden="true"></i>
+                    <i class="mdi mdi-lock-open when-hover" aria-hidden="true"></i>
                 </button>
             </form>
         {% else %}
             <form style="display: inline" action="{{ path('admin.events.close', {id: event.id}) }}" method="post">
-                <button type="submit" class="orange-text tooltipped event-button" data-position="top"
+                <button type="submit" class="orange-text tooltipped event-button lock-toggle" data-position="top"
                         data-tooltip="{% if upcoming %}Les inscriptions s'ouvriront toutes seules le {{ soiree.registration.opens | dayLabel }}<br>Cliquer pour les garder fermées{% else %}Clôturer les inscriptions<br>(vous serez redirigé vers la liste){% endif %}"
                         aria-label="{% if upcoming %}Garder fermées les inscriptions de {{ event.title }}, qui s'ouvriront toutes seules le {{ soiree.registration.opens | dayLabel }}{% else %}Clôturer les inscriptions de {{ event.title }} (vous serez redirigé vers la liste){% endif %}">
-                    <i class="mdi mdi-lock-open" aria-hidden="true"></i>
+                    <i class="mdi mdi-lock-open when-idle" aria-hidden="true"></i>
+                    <i class="mdi mdi-lock when-hover" aria-hidden="true"></i>
                 </button>
             </form>
         {% endif %}
