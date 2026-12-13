@@ -11,6 +11,10 @@
     <input type="text" id="album-photographer{{ suffix }}" name="photographer" value="{{ album.photographer|default('') }}" maxlength="100" list="album-photographers" placeholder="Facultatif">
     <label for="album-photographer{{ suffix }}" class="active">Photographe</label>
 </div>
+<div class="input-field">
+    <input type="text" id="album-photographer-instagram{{ suffix }}" name="photographer_instagram" value="{{ album.photographerInstagram|default('') }}" maxlength="200" placeholder="@pseudo ou https://www.instagram.com/…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+    <label for="album-photographer-instagram{{ suffix }}" class="active">Instagram du photographe (facultatif)</label>
+</div>
 {% set selected = album ? album.eventId : (event ? event.id : null) %}
 <label for="album-event{{ suffix }}">Soirée</label>
 <select id="album-event{{ suffix }}" name="event_id" class="browser-default" style="margin-bottom: 20px">
@@ -29,27 +33,50 @@
     <label for="album-password{{ suffix }}" class="active">Mot de passe (facultatif)</label>
     <span class="helper-text" id="album-password-help{{ suffix }}">À donner aux danseurs. Vide, l'album est public.</span>
 </div>
-{% if not album %}
-    {#- A new album takes its soirée's photo password (Événements), which can still be changed or removed #}
-    <script nonce="{{ csp_nonce }}">
-        (function () {
-            var soiree = document.getElementById('album-event{{ suffix }}');
-            var password = document.getElementById('album-password{{ suffix }}');
-            var filled = '';
-            var fill = function () {
-                var option = soiree.options[soiree.selectedIndex];
-                if (password.value === filled) {
-                    filled = password.value = option.dataset.password || '';
-                }
-            };
-            soiree.addEventListener('change', fill);
-            fill();
-        })();
-    </script>
-{% endif %}
 <datalist id="album-collections">
     {% for collection in collections %}<option value="{{ collection }}">{% endfor %}
 </datalist>
 <datalist id="album-photographers">
-    {% for photographer in photographers %}<option value="{{ photographer }}">{% endfor %}
+    {% for photographer, instagram in photographers %}<option value="{{ photographer }}" data-instagram="{{ instagram|default('') }}">{% endfor %}
 </datalist>
+<script nonce="{{ csp_nonce }}">
+    (function () {
+        {% if not album %}
+            {#- A new album takes its soirée's photo password (Événements), which can still be changed or removed #}
+            var soiree = document.getElementById('album-event{{ suffix }}');
+            var password = document.getElementById('album-password{{ suffix }}');
+            var filledPassword = '';
+            var fillPassword = function () {
+                var option = soiree.options[soiree.selectedIndex];
+                if (password.value === filledPassword) {
+                    filledPassword = password.value = option.dataset.password || '';
+                }
+            };
+            soiree.addEventListener('change', fillPassword);
+            fillPassword();
+        {% endif %}
+        {#- Picking a known photographer pre-fills their last Instagram link when the field is untouched #}
+        var photographer = document.getElementById('album-photographer{{ suffix }}');
+        var instagram = document.getElementById('album-photographer-instagram{{ suffix }}');
+        var list = document.getElementById('album-photographers');
+        var filledInstagram = '';
+        var fillInstagram = function () {
+            if (instagram.value !== filledInstagram) {
+                return;
+            }
+            var name = photographer.value.trim();
+            var found = '';
+            for (var i = 0; i < list.options.length; i++) {
+                if (list.options[i].value === name) {
+                    found = list.options[i].dataset.instagram || '';
+                    break;
+                }
+            }
+            if (found || filledInstagram !== '') {
+                filledInstagram = instagram.value = found;
+            }
+        };
+        photographer.addEventListener('input', fillInstagram);
+        photographer.addEventListener('change', fillInstagram);
+    })();
+</script>

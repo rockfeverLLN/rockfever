@@ -86,11 +86,28 @@ class AlbumTable extends Table
             ->fetchAll(\PDO::FETCH_COLUMN);
     }
 
+    /**
+     * Photographers already used, newest first, each with their most recent Instagram URL (or null)
+     * @return array<string, ?string>
+     */
     public function findPhotographers() : array
     {
-        return $this->getPdo()
-            ->query('SELECT photographer FROM photo_albums WHERE photographer IS NOT NULL GROUP BY photographer ORDER BY MAX(id) DESC')
+        $rows = $this->getPdo()
+            ->query('SELECT photographer FROM photo_albums WHERE photographer IS NOT NULL ORDER BY id DESC')
             ->fetchAll(\PDO::FETCH_COLUMN);
+        $photographers = [];
+        foreach ($rows as $raw) {
+            [$name, $handle] = Album::parsePhotographer((string) $raw);
+            if ($name === null) {
+                continue;
+            }
+            if (!array_key_exists($name, $photographers)) {
+                $photographers[$name] = $handle !== null ? Album::instagramUrl($handle) : null;
+            } elseif ($photographers[$name] === null && $handle !== null) {
+                $photographers[$name] = Album::instagramUrl($handle);
+            }
+        }
+        return $photographers;
     }
 
     /**
