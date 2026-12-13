@@ -372,8 +372,13 @@ html[data-theme="dark"] .photos-drop.is-over {
     border-color: var(--admin-accent);
 }
 
-html[data-theme="dark"] .photos-requests li {
+html[data-theme="dark"] .photos-requests li,
+html[data-theme="dark"] .photos-photographer-row {
     border-color: var(--admin-line);
+}
+
+html[data-theme="dark"] .photos-photographer-remove {
+    color: var(--admin-muted);
 }
 
 html[data-theme="dark"] .photos-admin-albums .cover,

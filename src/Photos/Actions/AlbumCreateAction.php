@@ -46,12 +46,16 @@ class AlbumCreateAction
             $this->flash->error(AlbumParams::ERROR);
             return $this->redirect('admin.photos.index');
         }
+        $photographers = $params['photographers'];
+        unset($params['photographers']);
         if ($params['event_id'] !== null && !$this->albumTable->eventExists($params['event_id'])) {
             $params['event_id'] = null;
         }
         $params['slug'] = $this->albumTable->makeSlug($params['title']);
         $this->albumTable->insert($params);
+        $id = (int) $this->albumTable->getPdo()->lastInsertId();
+        $this->albumTable->savePhotographers($id, $photographers);
         $this->flash->success('L\'album a été créé : ajoutes-y les photos');
-        return $this->redirect('admin.photos.album', ['id' => $this->albumTable->getPdo()->lastInsertId()]);
+        return $this->redirect('admin.photos.album', ['id' => $id]);
     }
 }

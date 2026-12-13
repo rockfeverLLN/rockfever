@@ -15,14 +15,20 @@ class Album
     public $photographer;
 
     /**
-     * Instagram profile URL, decoded from the photographer column ("Name|handle") so no extra SQL column is needed
+     * Instagram profile URL of the first photographer, decoded from the photographer column ("Name|handle")
      */
     public $photographerInstagram;
 
     /**
-     * Instagram username without @, decoded from the photographer column
+     * Instagram username without @ of the first photographer
      */
     public $photographerInstagramHandle;
+
+    /**
+     * All photographers of the album, each with name, handle and instagram URL
+     * @var array<int, array{name: ?string, handle: ?string, instagram: ?string}>
+     */
+    public $photographers = [];
 
     public $eventId;
 
@@ -50,10 +56,42 @@ class Album
 
     public function setPhotographer(?string $value) : void
     {
-        [$this->photographer, $this->photographerInstagramHandle] = self::parsePhotographer($value);
-        $this->photographerInstagram = $this->photographerInstagramHandle !== null
-            ? self::instagramUrl($this->photographerInstagramHandle)
-            : null;
+        [$name, $handle] = self::parsePhotographer($value);
+        $this->setPhotographers($name !== null || $handle !== null ? [self::makePhotographer($name, $handle)] : []);
+    }
+
+    /**
+     * @param array<int, array{name: ?string, handle: ?string, instagram?: ?string}> $photographers
+     */
+    public function setPhotographers(array $photographers) : void
+    {
+        $list = [];
+        foreach ($photographers as $item) {
+            $entry = self::makePhotographer($item['name'] ?? null, $item['handle'] ?? null);
+            if ($entry['name'] !== null || $entry['handle'] !== null) {
+                $list[] = $entry;
+            }
+        }
+        $this->photographers = $list;
+        $first = $list[0] ?? null;
+        $this->photographer = $first ? $first['name'] : null;
+        $this->photographerInstagramHandle = $first ? $first['handle'] : null;
+        $this->photographerInstagram = $first ? $first['instagram'] : null;
+    }
+
+    /**
+     * @return array{name: ?string, handle: ?string, instagram: ?string}
+     */
+    public static function makePhotographer(?string $name, ?string $handle) : array
+    {
+        $name = $name !== null ? trim($name) : '';
+        $name = $name !== '' ? $name : null;
+        $handle = $handle !== null && self::isValidInstagramHandle($handle) ? $handle : null;
+        return [
+            'name' => $name,
+            'handle' => $handle,
+            'instagram' => $handle !== null ? self::instagramUrl($handle) : null,
+        ];
     }
 
     /**
@@ -86,6 +124,36 @@ class Album
             return $name . '|' . $handle;
         }
         return $name !== '' ? $name : null;
+    }
+
+    /**
+     * Value for photo_albums.photographer (varchar 100): keeps "Name|handle" when one photographer fits,
+     * otherwise a readable comma-separated list of names (full list with handles lives in values)
+     * @param array<int, array{name: ?string, handle: ?string}> $photographers
+     */
+    public static function summarizePhotographers(array $photographers) : ?string
+    {
+        if (empty($photographers)) {
+            return null;
+        }
+        if (count($photographers) === 1) {
+            $packed = self::formatPhotographer($photographers[0]['name'], $photographers[0]['handle']);
+            if ($packed !== null && mb_strlen($packed) <= 100) {
+                return $packed;
+            }
+        }
+        $labels = [];
+        foreach ($photographers as $item) {
+            if ($item['name'] !== null) {
+                $labels[] = $item['name'];
+            } elseif ($item['handle'] !== null) {
+                $labels[] = '@' . $item['handle'];
+            }
+        }
+        if (empty($labels)) {
+            return null;
+        }
+        return mb_strimwidth(implode(', ', $labels), 0, 100, '…');
     }
 
     public static function instagramUrl(string $handle) : string

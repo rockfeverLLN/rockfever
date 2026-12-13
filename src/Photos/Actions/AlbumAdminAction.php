@@ -89,15 +89,19 @@ class AlbumAdminAction
             if ($params === null) {
                 $this->flash->error(AlbumParams::ERROR);
             } else {
+                $photographers = $params['photographers'];
+                unset($params['photographers']);
                 if ($params['event_id'] !== null && !$this->albumTable->eventExists($params['event_id'])) {
                     $params['event_id'] = null;
                 }
                 $params['slug'] = $this->albumTable->makeSlug($params['title'], $album->id);
                 $this->albumTable->update($album->id, $params);
+                $this->albumTable->savePhotographers((int) $album->id, $photographers);
                 $this->flash->success('L\'album a été modifié');
             }
             return $this->redirect('admin.photos.album', ['id' => $album->id]);
         }
+        $this->albumTable->attachPhotographers([$album]);
         $photos = $this->photoTable->findByAlbum($album->id)->fetchAll();
         $sections = $this->photoTable->findSections($album->id);
         $requested = array_map(fn ($r) => $r->photoId, iterator_to_array($this->requestTable->findAll()->fetchAll()));

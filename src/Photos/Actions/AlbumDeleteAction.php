@@ -79,6 +79,7 @@ class AlbumDeleteAction
         $this->zip->delete($album);
         // Its photos and their deletion requests go with it (ON DELETE CASCADE)
         $this->albumTable->delete($album->id);
+        $this->albumTable->deletePhotographers((int) $album->id);
         $this->flash->success('L\'album « ' . htmlspecialchars($album->title) . ' » et ses photos ont été supprimés');
         return $this->redirect('admin.photos.index');
     }
