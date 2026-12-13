@@ -2,60 +2,62 @@
 <nav class="koamaru" aria-label="Menu principal">
     <div class="nav-wrapper container">
         <a href="{{ path('home') }}" class="brand-logo" aria-label="Rock Fever, accueil">Rock Fever</a>
-        <button type="button" data-target="mobile-demo" class="sidenav-trigger" aria-label="Ouvrir le menu" aria-controls="mobile-demo">
+        <button type="button" commandfor="mobile-demo" command="show-modal" class="sidenav-trigger" aria-label="Ouvrir le menu" aria-controls="mobile-demo">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
         </button>
         {#- No "Accueil" here: the logo already leads home #}
         <ul class="right hide-on-med-and-down">
             {% if nextEventExist() %}
             <li class="{{ isSubPath('event') ? 'active' }}">
-                <a href="{{ path('event') }}"><i class="mdi mdi-calendar left" aria-hidden="true"></i> Prochain événement</a>
+                <a href="{{ path('event') }}"{% if isSubPath('event') %} aria-current="page"{% endif %}><i class="mdi mdi-calendar left" aria-hidden="true"></i> Prochain événement</a>
             </li>
             {% endif %}
             <li class="{{ isSubPath('calendar') ? 'active' }}">
-                <a href="{{ path('calendar') }}"><i class="mdi mdi-calendar-multiple left" aria-hidden="true"></i> Calendrier</a>
+                <a href="{{ path('calendar') }}"{% if isSubPath('calendar') %} aria-current="page"{% endif %}><i class="mdi mdi-calendar-multiple left" aria-hidden="true"></i> Calendrier</a>
             </li>
             <li class="{{ isSubPath('photos') ? 'active' }}">
-                <a href="{{ path('photos') }}"><i class="mdi mdi-camera left" aria-hidden="true"></i> Photos</a>
+                <a href="{{ path('photos') }}"{% if isSubPath('photos') %} aria-current="page"{% endif %}><i class="mdi mdi-camera left" aria-hidden="true"></i> Photos</a>
             </li>
             <li class="{{ isSubPath('music') ? 'active' }}">
-                <a href="{{ path('music') }}"><i class="mdi mdi-music left" aria-hidden="true"></i> Proposer un rock</a>
+                <a href="{{ path('music') }}"{% if isSubPath('music') %} aria-current="page"{% endif %}><i class="mdi mdi-music left" aria-hidden="true"></i> Proposer un rock</a>
             </li>
             <li class="{{ isSubPath('contact') ? 'active' }}">
-                <a href="{{ path('contact') }}"><i class="mdi mdi-email-outline left" aria-hidden="true"></i> Contact</a>
+                <a href="{{ path('contact') }}"{% if isSubPath('contact') %} aria-current="page"{% endif %}><i class="mdi mdi-email-outline left" aria-hidden="true"></i> Contact</a>
             </li>
         </ul>
     </div>
 </nav>
 </header>
 
-{#- A div with the role, not a <nav>: base.css styles every nav as the top bar #}
-<div role="navigation" aria-label="Menu mobile">
-    <ul class="sidenav" id="mobile-demo">
-        <li class="sidenav-header">
-            <button type="button" class="sidenav-close" aria-label="Fermer le menu">
-                <i class="mdi mdi-close" aria-hidden="true"></i>
-            </button>
-        </li>
-        <li class="{{ isSubPath('home') ? 'active' }}">
-            <a href="{{ path('home') }}">Accueil</a>
-        </li>
-        {% if nextEventExist() %}
-        <li class="{{ isSubPath('event') ? 'active' }}">
-            <a href="{{ path('event') }}">Prochain événement</a>
-        </li>
-        {% endif %}
-        <li class="{{ isSubPath('calendar') ? 'active' }}">
-            <a href="{{ path('calendar') }}">Calendrier</a>
-        </li>
-        <li class="{{ isSubPath('photos') ? 'active' }}">
-            <a href="{{ path('photos') }}">Photos</a>
-        </li>
-        <li class="{{ isSubPath('music') ? 'active' }}">
-            <a href="{{ path('music') }}">Proposer un rock</a>
-        </li>
-        <li class="{{ isSubPath('contact') ? 'active' }}">
-            <a href="{{ path('contact') }}">Contact</a>
-        </li>
-    </ul>
-</div>
+{#- Native modal <dialog> drawer (commandfor/command + closedby="any"); div with role="navigation" since base.css styles every <nav> as the top bar #}
+<dialog class="sidenav" id="mobile-demo" closedby="any" aria-label="Menu mobile">
+    <div role="navigation" aria-label="Menu mobile">
+        <ul>
+            <li class="sidenav-header">
+                <button type="button" commandfor="mobile-demo" command="close" class="sidenav-close" aria-label="Fermer le menu">
+                    <i class="mdi mdi-close" aria-hidden="true"></i>
+                </button>
+            </li>
+            <li class="{{ isSubPath('home') ? 'active' }}">
+                <a href="{{ path('home') }}"{% if isSubPath('home') %} aria-current="page"{% endif %}>Accueil</a>
+            </li>
+            {% if nextEventExist() %}
+            <li class="{{ isSubPath('event') ? 'active' }}">
+                <a href="{{ path('event') }}"{% if isSubPath('event') %} aria-current="page"{% endif %}>Prochain événement</a>
+            </li>
+            {% endif %}
+            <li class="{{ isSubPath('calendar') ? 'active' }}">
+                <a href="{{ path('calendar') }}"{% if isSubPath('calendar') %} aria-current="page"{% endif %}>Calendrier</a>
+            </li>
+            <li class="{{ isSubPath('photos') ? 'active' }}">
+                <a href="{{ path('photos') }}"{% if isSubPath('photos') %} aria-current="page"{% endif %}>Photos</a>
+            </li>
+            <li class="{{ isSubPath('music') ? 'active' }}">
+                <a href="{{ path('music') }}"{% if isSubPath('music') %} aria-current="page"{% endif %}>Proposer un rock</a>
+            </li>
+            <li class="{{ isSubPath('contact') ? 'active' }}">
+                <a href="{{ path('contact') }}"{% if isSubPath('contact') %} aria-current="page"{% endif %}>Contact</a>
+            </li>
+        </ul>
+    </div>
+</dialog>

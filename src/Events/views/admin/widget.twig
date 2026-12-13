@@ -85,18 +85,20 @@
             {% elseif nextEvent.closed == 1 %}
                 {#- Forms, not links: a link from another site could change them (CsrfMiddleware only checks POST) #}
                 <form action="{{ path('admin.events.open', {id:nextEvent.id}) }}" method="post" class="dashboard-pill-form">
-                    <button type="submit" class="dashboard-pill dashboard-pill-outline tooltipped"
+                    <button type="submit" class="dashboard-pill dashboard-pill-outline tooltipped lock-toggle"
                        data-tooltip="Réouvrir les inscriptions" data-position="top"
                        aria-label="Inscriptions fermées : les réouvrir">
-                        <i class="mdi mdi-lock" aria-hidden="true"></i>Fermées
+                        <i class="mdi mdi-lock when-idle" aria-hidden="true"></i>
+                        <i class="mdi mdi-lock-open when-hover" aria-hidden="true"></i>Fermées
                     </button>
                 </form>
             {% else %}
                 <form action="{{ path('admin.events.close', {id:nextEvent.id}) }}" method="post" class="dashboard-pill-form">
-                    <button type="submit" class="dashboard-pill dashboard-pill-outline tooltipped"
+                    <button type="submit" class="dashboard-pill dashboard-pill-outline tooltipped lock-toggle"
                        data-tooltip="Clôturer les inscriptions<br>(vous serez redirigé vers la liste)" data-position="top"
                        aria-label="Inscriptions ouvertes : les clôturer (vous serez redirigé vers la liste)">
-                        <i class="mdi mdi-lock-open" aria-hidden="true"></i>Ouvertes
+                        <i class="mdi mdi-lock-open when-idle" aria-hidden="true"></i>
+                        <i class="mdi mdi-lock when-hover" aria-hidden="true"></i>Ouvertes
                     </button>
                 </form>
             {% endif %}

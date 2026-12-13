@@ -202,6 +202,15 @@ html[data-theme="dark"] [type="checkbox"]:indeterminate {
 }
 
 html[data-theme="dark"] .input-field > label.active,
+html[data-theme="dark"] .input-field > :where(
+    input:focus, textarea:focus,
+    input[placeholder]:not(:placeholder-shown), textarea[placeholder]:not(:placeholder-shown),
+    input[placeholder]:not([placeholder=" "]), textarea[placeholder]:not([placeholder=" "]),
+    input:autofill, textarea:autofill,
+    input[autofocus], textarea[autofocus],
+    input:user-invalid, textarea:user-invalid,
+    select, input[type=date], input[type=time]
+) + label,
 html[data-theme="dark"] .input-field .prefix.active {
     color: var(--admin-accent);
 }

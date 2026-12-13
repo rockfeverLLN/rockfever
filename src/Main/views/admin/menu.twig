@@ -1,19 +1,19 @@
 <li class="{{ isSubPath('admin.music.index') ? 'active' }}">
-    <a href="{{ path('admin.music.index') }}">Musiques</a>
+    <a href="{{ path('admin.music.index') }}"{% if isSubPath('admin.music.index') %} aria-current="page"{% endif %}>Musiques</a>
 </li>
 {% if isAdmin() %}
 <li class="{{ isSubPath('admin.about.index') ? 'active' }}">
-    <a href="{{ path('admin.about.index') }}">A propos</a>
+    <a href="{{ path('admin.about.index') }}"{% if isSubPath('admin.about.index') %} aria-current="page"{% endif %}>A propos</a>
 </li>
 <li class="{{ (isSubPath('admin.values.index') or isSubPath('admin.roles.index')) ? 'active' }}">
-    <a class="dropdown-trigger" data-target="params-dropdown" href="#">Paramètres <i class="mdi mdi-menu-down right"></i></a>
+    <button type="button" class="dropdown-trigger" popovertarget="params-dropdown" aria-haspopup="true">Paramètres <i class="mdi mdi-menu-down right" aria-hidden="true"></i></button>
+    <ul id="params-dropdown" popover class="dropdown-content">
+        <li class="{{ isSubPath('admin.roles.index') ? 'active' }}">
+            <a href="{{ path('admin.roles.index') }}"{% if isSubPath('admin.roles.index') %} aria-current="page"{% endif %}>Utilisateurs</a>
+        </li>
+        <li class="{{ isSubPath('admin.values.index') ? 'active' }}">
+            <a href="{{ path('admin.values.index') }}"{% if isSubPath('admin.values.index') %} aria-current="page"{% endif %}>Réglages</a>
+        </li>
+    </ul>
 </li>
-<ul id="params-dropdown" class="dropdown-content">
-    <li class="{{ isSubPath('admin.roles.index') ? 'active' }}">
-        <a href="{{ path('admin.roles.index') }}">Utilisateurs</a>
-    </li>
-    <li class="{{ isSubPath('admin.values.index') ? 'active' }}">
-        <a href="{{ path('admin.values.index') }}">Réglages</a>
-    </li>
-</ul>
 {% endif %}

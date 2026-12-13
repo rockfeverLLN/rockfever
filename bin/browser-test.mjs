@@ -1,6 +1,6 @@
 // Opens the pages that use JavaScript in headless Chrome and fails if a script throws, logs an error, doesn't
 // load, or if a widget doesn't work. bin/smoke-test.sh only checks the HTML answers, this checks that the site's
-// own widgets (www/js/script.js, guests.js) and TinyMCE and Chart.js still work after an update.
+// own widgets (www/js/script.js, admin.js, guests.js) and TinyMCE and Chart.js still work after an update.
 // Used by bin/test.sh on every pull request, with no npm packages: Node talks to Chrome over its
 // DevTools protocol.
 //
@@ -17,27 +17,29 @@ const BASE = process.argv[2] || 'http://127.0.0.1:8000';
 // path: what must be true once the page's scripts ran. The checks run again until they pass, so the ones that click
 // only do it while the widget isn't open yet
 const PAGES = [
-    // Side menu: the menu button opens it
-    ['/', "(document.querySelector('.sidenav.open') || document.querySelector('.sidenav-trigger').click(),"
-        + " !!document.querySelector('.sidenav.open') && !!document.querySelector('.sidenav-overlay.open'))"],
-    // A text field's label moves up once it's filled
+    // Side menu: the menu button opens the native modal <dialog class="sidenav"> via commandfor/command
+    ['/', "(document.querySelector('dialog.sidenav[open]') || document.querySelector('.sidenav-trigger').click(),"
+        + " !!document.querySelector('dialog.sidenav[open]') && document.querySelector('dialog.sidenav').matches(':modal'))"],
+    // A text field's label moves up once it's filled (pure CSS via :not(:placeholder-shown))
     ['/contact', "(() => { const input = document.querySelector('.input-field input');"
-        + " input.value = 'Test'; input.dispatchEvent(new Event('change', {bubbles: true}));"
-        + " return input.parentElement.querySelector('label').classList.contains('active'); })()"],
-    // The role is a native select, shown
-    ['/login', "!!document.querySelector('.sidenav-overlay') && document.querySelector('select[name=role]').offsetHeight > 0"],
-    // Collapsible (<details name="...">: opening another soirée closes the first), tooltip, the "Paramètres" dropdown.
+        + " const label = input.parentElement.querySelector('label');"
+        + " if (!input.value) input.value = 'Test';"
+        + " return input.matches(':not(:placeholder-shown)') && getComputedStyle(label).transform !== 'matrix(1, 0, 0, 1, 0, 12)'; })()"],
+    // The role is a native select, shown, and the mobile drawer is a native <dialog>
+    ['/login', "!!document.querySelector('dialog.sidenav') && document.querySelector('select[name=role]').offsetHeight > 0"],
+    // Collapsible (<details name="...">: opening another soirée closes the first), native popover dropdown, and anchored tooltip.
     // On the past events: the test database's are all past, and /admin/events only lists those to come (their buttons hold the tooltips)
     ['/admin/events/past', "(() => {"
         + " const items = document.querySelectorAll('.collapsible > details');"
         + " if (!items[1].open) {"
         + "  items[0].querySelector('summary').click(); items[1].querySelector('summary').click(); }"
-        + " document.querySelector('.tooltipped').dispatchEvent(new MouseEvent('mouseenter'));"
         + " const menu = document.getElementById('params-dropdown');"
-        + " if (!menu.classList.contains('open')) document.querySelector('.dropdown-trigger').click();"
+        + " if (!menu.matches(':popover-open')) document.querySelector('.dropdown-trigger').click();"
+        + " document.querySelector('.tooltipped').dispatchEvent(new MouseEvent('mouseenter'));"
+        + " const tip = document.querySelector('.material-tooltip:popover-open');"
         + " return items[1].open && !items[0].open"
-        + "  && document.querySelector('.material-tooltip.open').textContent.length > 0"
-        + "  && menu.classList.contains('open') && menu.parentElement.tagName === 'LI'; })()"],
+        + "  && !!tip && tip.textContent.length > 0"
+        + "  && menu.matches(':popover-open') && menu.parentElement.tagName === 'LI'; })()"],
     // The browser's date and time pickers, with the event's values
     ['/admin/events/1', "/^\\d{4}-\\d{2}-\\d{2}$/.test(document.querySelector('input[type=date][name=date]').value)"
         + " && /^\\d{2}:\\d{2}$/.test(document.querySelector('input[type=time][name=waltz_time]').value)"],
@@ -56,9 +58,9 @@ const PAGES = [
         + " && document.getElementById('attendees').textContent !== '-'; })()"],
     // The dashboard's chart of the last soirées
     ['/admin', "!!Chart.getChart('dancersChart') && Chart.getChart('dancersChart').getDatasetMeta(0).data.length > 0"],
-    // Card reveal, and the arrivals chart drew its lines
-    ['/admin/events/statistics/1', "(document.querySelector('.card-reveal.open') || document.querySelector('.activator').click(),"
-        + " !!document.querySelector('.card-reveal.open'))"
+    // Card reveal (native popover), and the arrivals chart drew its lines
+    ['/admin/events/statistics/1', "(document.querySelector('.card-reveal:popover-open') || document.querySelector('.activator').click(),"
+        + " !!document.querySelector('.card-reveal:popover-open'))"
         + " && Chart.getChart('myChart').getDatasetMeta(1).data.length > 0"],
     // The tables hidden for screen readers add nothing to the page's height: a table on its own ignores .sr-only's
     ['/admin/statistics', "['eventsChart', 'loyaltyChart'].every(id => Chart.getChart(id).getDatasetMeta(0).data.length > 0)"

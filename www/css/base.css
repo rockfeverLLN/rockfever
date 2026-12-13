@@ -3534,70 +3534,203 @@ select:not(.browser-default):focus {
     transform-origin: 0 0;
 }
 
-/* Text areas grow with their text (script.js does it where field-sizing isn't supported) */
+/* Floating text-field labels: CSS replaces JS .active toggling (FormExtension adds placeholder=" ") */
+.input-field > input[placeholder=" "]::placeholder,
+.input-field > textarea[placeholder=" "]::placeholder {
+    color: transparent;
+}
+
+:where(.input-field > input:focus) + label:not(.label-icon),
+:where(.input-field > textarea:focus) + label:not(.label-icon),
+:where(.input-field > input[placeholder]:not(:placeholder-shown)) + label:not(.label-icon),
+:where(.input-field > textarea[placeholder]:not(:placeholder-shown)) + label:not(.label-icon),
+:where(.input-field > input[placeholder]:not([placeholder=" "])) + label:not(.label-icon),
+:where(.input-field > textarea[placeholder]:not([placeholder=" "])) + label:not(.label-icon),
+:where(.input-field > input:autofill) + label:not(.label-icon),
+:where(.input-field > textarea:autofill) + label:not(.label-icon),
+:where(.input-field > input[autofocus]) + label:not(.label-icon),
+:where(.input-field > textarea[autofocus]) + label:not(.label-icon),
+:where(.input-field > input:user-invalid) + label:not(.label-icon),
+:where(.input-field > textarea:user-invalid) + label:not(.label-icon) {
+    transform: translateY(-14px) scale(0.8);
+    transform-origin: 0 0;
+}
+
+/* Native file input styled like Materialize's .btn without a shadow text field or JS */
+input[type="file"].native-file-input {
+    display: block;
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+input[type="file"].native-file-input::file-selector-button {
+    height: 36px;
+    line-height: 36px;
+    padding: 0 16px;
+    margin-right: 12px;
+    border: none;
+    border-radius: 2px;
+    background-color: #00574b;
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 3px 1px -2px rgba(0, 0, 0, 0.12), 0 1px 5px 0 rgba(0, 0, 0, 0.2);
+    transition: background-color .2s ease-out;
+}
+
+input[type="file"].native-file-input::file-selector-button:hover {
+    background-color: #004d40;
+}
+
+/* Text areas grow with their text natively via field-sizing (older browsers fall back to scrolling) */
 textarea.materialize-textarea {
     field-sizing: content;
     height: auto;
 }
 
-/* Side menu: script.js adds .open, and the overlay behind it. Closed, it's hidden once it has slid out, so its
-   links aren't Tab stops nobody can see (WCAG 2.4.3) */
-.sidenav {
-    visibility: hidden;
-    transition: transform .25s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s .25s;
+@supports not (field-sizing: content) {
+    textarea.materialize-textarea {
+        overflow-y: auto;
+        min-height: 6rem;
+    }
 }
 
-.sidenav.open {
-    visibility: visible;
-    transform: translateX(0);
-    transition: transform .25s cubic-bezier(0.4, 0, 0.2, 1);
+/* Side menu: native modal <dialog class="sidenav" closedby="any"> opened with commandfor/command="show-modal".
+   Closed, <dialog> is display: none, so its links are not Tab stops (WCAG 2.4.3). */
+dialog.sidenav {
+    border: none;
+    padding: 0 0 60px;
+    max-width: none;
+    max-height: 100dvh;
+    height: 100dvh;
+    inset: 0 auto 0 0;
+    box-sizing: border-box;
+    color: inherit;
+    transform: translateX(-105%);
+    transition: transform .25s cubic-bezier(0.4, 0, 0.2, 1), overlay .25s allow-discrete, display .25s allow-discrete;
 }
 
-.sidenav-overlay {
-    transition: opacity .25s ease-out;
+dialog.sidenav ul {
+    margin: 0;
 }
 
-.sidenav-overlay.open {
+dialog.sidenav[open] {
     display: block;
+    transform: translateX(0);
+}
+
+@starting-style {
+    dialog.sidenav[open] {
+        transform: translateX(-105%);
+    }
+}
+
+dialog.sidenav:modal {
+    overscroll-behavior: contain;
+}
+
+dialog.sidenav::backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+    overscroll-behavior: contain;
+    opacity: 0;
+    transition: opacity .25s ease-out, overlay .25s allow-discrete, display .25s allow-discrete;
+}
+
+dialog.sidenav[open]::backdrop {
     opacity: 1;
 }
 
 @starting-style {
-    .sidenav-overlay.open {
+    dialog.sidenav[open]::backdrop {
         opacity: 0;
     }
 }
 
-/* Dropdown menu: script.js moves it next to its trigger, and it opens over it, as wide as it */
-li:has(> .dropdown-trigger) {
-    position: relative;
+/* Dropdown menu: native popover anchored to its <button popovertarget> trigger */
+nav ul button.dropdown-trigger {
+    transition: background-color .3s;
+    font: inherit;
+    font-size: 1rem;
+    color: #fff;
+    display: block;
+    height: 100%;
+    padding: 0 15px;
+    border: none;
+    background: none;
+    line-height: inherit;
+    cursor: pointer;
+    anchor-name: --dropdown-trigger;
 }
 
-.dropdown-content.open {
+nav ul button.dropdown-trigger:hover {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.dropdown-content[popover] {
+    border: none;
+    padding: 0;
+    margin: 0;
+    position: fixed;
+    inset: auto;
+    position-anchor: --dropdown-trigger;
+    top: anchor(bottom);
+    left: anchor(left);
+    min-width: anchor-size(width);
+    position-try-fallbacks: flip-inline, flip-block;
+    box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 3px 1px -2px rgba(0, 0, 0, 0.12), 0 1px 5px 0 rgba(0, 0, 0, 0.2);
+}
+
+.dropdown-content[popover]:popover-open {
     display: block;
     opacity: 1;
-    top: 0;
-    left: 0;
-    width: 100%;
 }
 
-/* Tooltips: script.js places them above their element, promoted to the top layer via popover="hint" where supported */
+/* Tooltips: promoted to the top layer via popover="hint" and positioned with CSS Anchor Positioning */
 .material-tooltip {
     transition: opacity .15s ease-out, transform .15s ease-out;
 }
 
 .material-tooltip[popover] {
+    position: fixed;
     inset: auto;
     margin: 0;
+    margin-block-end: 8px;
     border: 0;
-    position: fixed;
+    position-anchor: --site-tooltip-anchor;
+    position-area: top;
+    position-try-fallbacks: flip-block;
+    visibility: visible;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity .15s ease-out, transform .15s ease-out, overlay .15s allow-discrete, display .15s allow-discrete;
 }
 
-.material-tooltip.open {
-    visibility: visible;
+.material-tooltip[popover][data-position="bottom"] {
+    position-area: bottom;
+    margin-block: 8px 0;
+    transform: translateY(-4px);
+}
+
+.material-tooltip[popover]:popover-open {
     opacity: 1;
     pointer-events: auto;
-    transform: translateY(-10px);
+    transform: translateY(0);
+}
+
+@starting-style {
+    .material-tooltip[popover]:popover-open {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    .material-tooltip[popover][data-position="bottom"]:popover-open {
+        transform: translateY(-4px);
+    }
 }
 
 /* Toasts: top-layer popover="manual" where supported, compositor-only exit animation */
@@ -3703,23 +3836,37 @@ dialog.modal::backdrop {
     display: block;
 }
 
-/* Card reveal: shown over the card when its .activator is clicked */
-.card .card-reveal {
-    transition: transform .3s ease-out;
+/* Card reveal: native popover anchored over its card when its .activator popovertarget is clicked */
+.card .card-reveal[popover] {
+    position: fixed;
+    inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+    width: auto;
+    height: auto;
+    margin: 0;
+    border: none;
+    border-radius: 2px;
+    color: inherit;
+    box-sizing: border-box;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity .2s ease-out, transform .25s ease-out, overlay .25s allow-discrete, display .25s allow-discrete;
 }
 
-.card .card-reveal.open {
+.card .card-reveal[popover]:popover-open {
     display: block;
-    transform: translateY(-100%);
+    opacity: 1;
+    transform: translateY(0);
 }
 
 @starting-style {
-    .card .card-reveal.open {
-        transform: translateY(0);
+    .card .card-reveal[popover]:popover-open {
+        opacity: 0;
+        transform: translateY(12px);
     }
 }
 
-/* Parallax: the image moves slower than the page (script.js), and shows without it */
+/* Parallax: CSS scroll-driven animation moves the image on supporting browsers, static photo otherwise */
 .parallax-container .parallax img {
     opacity: 1;
 }

@@ -22,29 +22,22 @@
         </div>
     </div>
     <div class="fixed-action-btn">
-        <button type="button" data-target="upload-modal" class="btn-floating btn-large koamaru modal-trigger" aria-label="Ajouter une image" title="Ajouter une image">
+        <button type="button" commandfor="upload-modal" command="show-modal" class="btn-floating btn-large koamaru" aria-label="Ajouter une image" title="Ajouter une image">
             <i class="mdi mdi-plus" aria-hidden="true"></i>
         </button>
     </div>
 
-    <dialog id="upload-modal" class="modal modal-fixed-footer" closedby="any">
+    <dialog id="upload-modal" class="modal modal-fixed-footer" closedby="any" aria-labelledby="upload-modal-title">
         <form action="{{ path('admin.about.gallery') }}" method="post" enctype="multipart/form-data">
             <div class="modal-content">
-                <h4>Ajouter une image</h4>
-                <div class="file-field input-field">
-                    <div class="btn">
-                        <span aria-hidden="true">Image</span>
-                        <input type="file" name="image" aria-label="Image à ajouter">
-                    </div>
-                    <div class="file-path-wrapper">
-                        {#- Shows the chosen file's name: the file field above already says it #}
-                        <input class="file-path validate" type="text" tabindex="-1" aria-hidden="true" readonly>
-                    </div>
+                <h4 id="upload-modal-title">Ajouter une image</h4>
+                <div class="input-field">
+                    <input type="file" name="image" class="native-file-input" aria-label="Image à ajouter">
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="modal-close waves-effect waves-red red-text btn-flat">Annuler</button>
-                <button type="submit" class="modal-close waves-effect waves-green btn green">Uploader</button>
+                <button type="button" commandfor="upload-modal" command="close" class="modal-close waves-effect waves-red red-text btn-flat">Annuler</button>
+                <button type="submit" class="waves-effect waves-green btn green">Uploader</button>
             </div>
         </form>
     </dialog>

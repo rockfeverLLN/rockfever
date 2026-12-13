@@ -54,6 +54,12 @@ class FormExtension extends \Twig\Extension\AbstractExtension
             $attributes['aria-describedby'] = $existing ? "$existing $id-error" : "$id-error";
         }
 
+        // A space placeholder lets CSS :not(:placeholder-shown) float the label without JavaScript
+        if (in_array($type, ['text', 'textarea', 'email', 'password', 'url', 'tel', 'number', 'search'], true)
+            && !array_key_exists('placeholder', $attributes)) {
+            $attributes['placeholder'] = ' ';
+        }
+
         if ($type === 'textarea') {
             $attributes['class'] = trim($attributes['class'] . ' materialize-textarea');
             $input = $this->textarea($value, $attributes);

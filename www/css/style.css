@@ -80,10 +80,10 @@
     outline-color: #ffffff;
 }
 
-/* Visitors who asked their device for less motion: no sliding or fading (WCAG 2.3.3). script.js stops the parallax */
+/* Visitors who asked their device for less motion: no sliding or fading (WCAG 2.3.3) */
 @media (prefers-reduced-motion: reduce) {
-    .site *, .site *::before, .site *::after,
-    .admin *, .admin *::before, .admin *::after {
+    .site *, .site *::before, .site *::after, .site *::backdrop,
+    .admin *, .admin *::before, .admin *::after, .admin *::backdrop {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
@@ -163,6 +163,12 @@
     display: none;
 }
 
+/* Lock toggle buttons (admin > Événements & dashboard): preview the opposite state on hover/focus without JS */
+.lock-toggle .when-hover,
+.lock-toggle:is(:hover, :focus-visible) .when-idle {
+    display: none;
+}
+
 /* Close button inside mobile drawers */
 .sidenav-header {
     display: flex;
@@ -215,13 +221,20 @@
     margin: 14px 0;
 }
 
+/* Stretches the single semantic trigger button across the whole stat card */
+.card-reveal-trigger::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
 /* Defer rendering for off-screen soirée cards on long calendar pages */
 .soirees .soiree:nth-child(n+6) {
     content-visibility: auto;
     contain-intrinsic-size: auto 7rem;
 }
 
-/* Scroll-driven parallax on the compositor when supported (script.js falls back elsewhere) */
+/* Scroll-driven parallax on the compositor when supported (static hero image otherwise) */
 @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @media (prefers-reduced-motion: no-preference) {
         @keyframes parallax-shift {
@@ -2281,7 +2294,7 @@ table tbody tr td .input-field {
 }
 
 @media only screen and (min-width: 993px) and (max-width: 1099px) {
-    nav ul a, .site nav ul a {
+    nav ul a, nav ul button.dropdown-trigger, .site nav ul a {
         padding: 0 10px;
     }
 }

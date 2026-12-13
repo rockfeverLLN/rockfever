@@ -19,10 +19,9 @@ if (!array_filter($bases, fn ($base) => !is_file($base))) {
     array_unshift($bases, 'https://www.rockfever.be');
 }
 $paths = ['/', '/event', '/calendrier', '/music', '/contact', '/legal', '/login', '/page-not-found'];
-// Classes that only exist once script.js runs (the side menu and its overlay, the labels of text fields, the overlay
-// of the modals), the helpers of form fields, and the modals: the one after a sign-up on /event is on no page fetched
-$scriptClasses = '/sidenav-overlay|\.open\b|\.active\b|\.valid\b|\.invalid\b|helper-text|\.selected\b'
-    . '|\.disabled\b|optgroup|\.modal\b|modal-overlay/';
+// Classes and states used dynamically (open dialogs/popovers, form validation helpers, modals)
+$scriptClasses = '/\.open\b|\.active\b|\.valid\b|\.invalid\b|helper-text|\.selected\b'
+    . '|\.disabled\b|optgroup|\.modal\b|\.sidenav\b/';
 $stylesheets = ["$root/www/css/base.css", "$root/www/css/style.css"];
 
 /**
@@ -171,7 +170,8 @@ function splitSelectors(string $selectors): array
 function isUsed(string $selector, array $documents): bool
 {
     // Pseudo-elements and states don't exist in a static page: match the element they belong to
-    $static = preg_replace('/::?(before|after|placeholder|selection|first-line|first-letter|marker|backdrop|details-content|-webkit-[\w-]+|-moz-[\w-]+|-ms-[\w-]+)(\([^)]*\))?/i', '', $selector);
+    $static = preg_replace('/::?(before|after|placeholder|file-selector-button|selection|first-line|first-letter|marker|backdrop|details-content|-webkit-[\w-]+|-moz-[\w-]+|-ms-[\w-]+)(\([^)]*\))?/i', '', $selector);
+    $static = preg_replace('/:not\(:placeholder-shown\)/i', '', $static);
     $static = preg_replace('/:(hover|focus|focus-within|focus-visible|active|visited|link|checked|disabled|enabled|invalid|valid|user-invalid|user-valid|modal|popover-open|required|optional|read-only|read-write|indeterminate|target|placeholder-shown|autofill)\b/i', '', $static);
     $static = trim($static);
     if ($static === '' || preg_match('/[>+~]$/', $static)) {
