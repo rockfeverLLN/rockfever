@@ -63,9 +63,10 @@ else
     COMMANDS+=" mirror --reverse --verbose --exclude '^\.git' --exclude '^\.editorconfig$' --exclude '^README\.md$' --exclude '^vendor/' --exclude '^tmp/' --exclude '^storage/' --exclude '^config/database\.php$' ./ ./;"
 fi
 
-# Built by bin/critical-css.php in deploy.yml and not in git, so not in the diff above: always upload them,
-# over the previous build (after any "rm" above, for the deploy that took them out of git)
-for built in views/critical.css www/css/site.css; do
+# A font dependency update can change the built files without changing the snapshots in git.
+# Upload the fonts, their CSS and preload URLs together with the generated page styles.
+for built in views/critical.css www/css/site.css views/layout.twig www/css/style.css \
+    www/fonts/{inter,material-icons,mdi}.woff2 www/fonts/inter-LICENSE.txt; do
     if [ -f "$built" ]; then
         echo "  upload $built (built)"
         COMMANDS+=" put $(quote "$built") -o $(quote "$built");"

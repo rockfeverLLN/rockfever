@@ -1,8 +1,6 @@
 <?php
 namespace Framework;
 
-use Intervention\Image\Drivers\Gd\Driver as GdDriver;
-use Intervention\Image\ImageManager;
 use Psr\Http\Message\UploadedFileInterface;
 
 class Upload
@@ -13,7 +11,7 @@ class Upload
      */
     protected $path;
 
-    protected $formats = [];
+    protected bool $stripExif = false;
 
     /**
      * Uploaded images larger than this (in pixels, on either side) are scaled down. null keeps them as is
@@ -51,9 +49,7 @@ class Upload
             }
             $file->moveTo($targetPath);
 
-            $this->shrink($targetPath);
-            $this->clean($targetPath);
-            $this->generateFormats($targetPath);
+            $this->prepareOriginal($targetPath);
             $this->generateWidths($targetPath);
             // Once the response is sent: whoever uploads doesn't wait for it, and the pages send the copies once made.
             // The full path, as the working folder can change by then
@@ -63,13 +59,6 @@ class Upload
             return pathinfo($targetPath)['basename'];
         }
         return null;
-    }
-
-    /**
-     * Changes the saved file before its copies are made from it
-     */
-    protected function clean(string $targetPath) : void
-    {
     }
 
     /**
@@ -93,9 +82,6 @@ class Upload
         if ($oldFile) {
             $oldFile = $this->path . '/' . $oldFile;
             $files = [$oldFile];
-            foreach ($this->formats as $format => $_) {
-                $files[] = $this->getPathWithSuffix($oldFile, $format);
-            }
             foreach ($this->widths as $width) {
                 $resized = self::getResizedPath($oldFile, $width);
                 // And the WebP copy from before the copies were JPEG
@@ -161,14 +147,8 @@ class Upload
             return;
         }
         ini_set('memory_limit', '512M');
-        // Plain GD, so this doesn't depend on the image library's version
         try {
-            $image = @imagecreatefromstring(file_get_contents($targetPath));
-            if (!$image) {
-                return;
-            }
-            imagepalettetotruecolor($image);
-            $image = $this->rotateUpright($image, $targetPath);
+            $image = $this->readUpright($targetPath);
             $width = imagesx($image);
             $missing = array_filter($missing, fn ($size) => $size < $width);
             if (!$missing) {
@@ -180,10 +160,7 @@ class Upload
             }
             $height = imagesy($image);
             foreach ($missing as $size) {
-                $copy = imagecreatetruecolor($size, (int) round($height * $size / $width));
-                // JPEG has no transparency: see-through parts of a PNG turn white
-                imagefill($copy, 0, 0, imagecolorallocate($copy, 255, 255, 255));
-                imagecopyresampled($copy, $image, 0, 0, 0, 0, imagesx($copy), imagesy($copy), $width, $height);
+                $copy = $this->resize($image, $size, max(1, (int) round($height * $size / $width)), false);
                 imageinterlace($copy, true);
                 imagejpeg($copy, self::getResizedPath($targetPath, $size), 80);
             }
@@ -268,10 +245,14 @@ class Upload
 
     /**
      * Applies the EXIF orientation of a photo: GD ignores it, browsers don't
-     * @param \GdImage $image
      */
-    private function rotateUpright($image, string $path)
+    private function readUpright(string $path): \GdImage
     {
+        $image = @imagecreatefromstring(file_get_contents($path));
+        if (!$image) {
+            throw new \RuntimeException("Could not decode $path");
+        }
+        imagepalettetotruecolor($image);
         $exif = function_exists('exif_read_data') ? @exif_read_data($path) : false;
         $orientation = $exif['Orientation'] ?? 1;
         if (in_array($orientation, [2, 4, 5, 7])) {
@@ -287,38 +268,67 @@ class Upload
         return $info['dirname'] . '/' . $info['filename'] . '_' . $suffix . '.' . $info['extension'];
     }
 
-    private function shrink(string $targetPath) : void
+    private function resize(\GdImage $image, int $width, int $height, bool $transparent): \GdImage
     {
-        $extension = strtolower(pathinfo($targetPath, PATHINFO_EXTENSION));
-        if (!$this->maxSize || !in_array($extension, ['jpg', 'jpeg', 'png', 'webp'])) {
+        $copy = imagecreatetruecolor($width, $height);
+        if ($transparent) {
+            imagealphablending($copy, false);
+            imagesavealpha($copy, true);
+        } else {
+            // JPEG has no transparency: see-through parts of a PNG turn white.
+            imagefill($copy, 0, 0, imagecolorallocate($copy, 255, 255, 255));
+        }
+        imagecopyresampled($copy, $image, 0, 0, 0, 0, $width, $height, imagesx($image), imagesy($image));
+        return $copy;
+    }
+
+    private function prepareOriginal(string $path): void
+    {
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        if (!in_array($extension, ['jpg', 'jpeg', 'png', 'webp'])) {
             return;
         }
-        [$width, $height] = getimagesize($targetPath) ?: [0, 0];
-        if ($width <= $this->maxSize && $height <= $this->maxSize) {
-            return;
+        [$width, $height] = getimagesize($path) ?: [0, 0];
+        $shrink = $this->maxSize && max($width, $height) > $this->maxSize;
+        if (!$shrink) {
+            // Avoid another lossy encode for photos the browser has already resized.
+            $exif = $this->stripExif && function_exists('exif_read_data') ? @exif_read_data($path) : false;
+            if (!$exif || !array_intersect(['Orientation', 'GPSLatitude', 'Make', 'DateTimeOriginal'], array_keys($exif))) {
+                return;
+            }
         }
-        // GD holds the whole picture in memory: running out would be a fatal error, not an exception
-        ini_set('memory_limit', '512M');
+        // GD holds the whole picture in memory: running out would be a fatal error, not an exception.
         if ($width * $height * 6 > 400 * 1024 * 1024) {
             return;
         }
+        ini_set('memory_limit', '512M');
+        $tmp = "$path.tmp";
         try {
-            // Photos are turned upright from their EXIF data when they are read
-            (new ImageManager(GdDriver::class))->decodePath($targetPath)
-                ->scaleDown($this->maxSize, $this->maxSize)
-                ->save($targetPath, quality: 80);
+            $image = $this->readUpright($path);
+            if ($shrink) {
+                $ratio = $this->maxSize / max($width, $height);
+                $image = $this->resize(
+                    $image,
+                    max(1, (int) round(imagesx($image) * $ratio)),
+                    max(1, (int) round(imagesy($image) * $ratio)),
+                    $extension === 'png' || $extension === 'webp'
+                );
+            }
+            $quality = $shrink ? 80 : 85;
+            $saved = match ($extension) {
+                'png' => imagepng($image, $tmp),
+                'webp' => imagewebp($image, $tmp, $quality),
+                default => imagejpeg($image, $tmp, $quality),
+            };
+            if ($saved && filesize($tmp) > 0) {
+                rename($tmp, $path);
+            }
         } catch (\Throwable $e) {
-            // Keep the original file if it can't be processed
-        }
-    }
-
-    private function generateFormats($targetPath)
-    {
-        $manager = new ImageManager(GdDriver::class);
-        foreach ($this->formats as $format => $size) {
-            $destination = $this->getPathWithSuffix($targetPath, $format);
-            [$width, $height] = $size;
-            $manager->decodePath($targetPath)->cover($width, $height)->save($destination);
+            // Keep the original file if it can't be processed.
+        } finally {
+            if (is_file($tmp)) {
+                unlink($tmp);
+            }
         }
     }
 }

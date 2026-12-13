@@ -33,19 +33,6 @@ jobs:
     # An exact Ubuntu version rather than ubuntu-latest, which GitHub moves to each new release over a few weeks
     runs-on: ubuntu-26.04
     timeout-minutes: 20
-    services:
-      mariadb:
-        image: mariadb:11
-        env:
-          MARIADB_DATABASE: rockfever
-          MARIADB_USER: rockfever
-          MARIADB_PASSWORD: ci
-          MARIADB_ROOT_PASSWORD: ci
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd "healthcheck.sh --connect --innodb_initialized"
-          --health-interval 5s --health-timeout 5s --health-retries 20
     steps:
       # The pull request's own commit, not the merge with main GitHub prepares. Except for a Dependabot update tested
       # again: its merge with today's main, which has the fixes made since it failed
@@ -73,14 +60,16 @@ jobs:
           fi
           git fetch --quiet --depth 1 "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$ref"
           git checkout --quiet FETCH_HEAD
-      # Same PHP version as the server (set in OVH's control panel), from composer.json's config.platform
-      - name: Read PHP version
-        run: echo "PHP_VERSION=$(jq -r .config.platform.php composer.json)" >> "$GITHUB_ENV"
+      - name: Read the CI images and check the PHP version against OVH
+        run: bash .github/ci/images.sh
+      - name: Build the self-hosted fonts
+        run: bin/subset-icons.sh
       - name: Start a test database
         run: |
-          printf 'FROM php:%s-cli\nRUN docker-php-ext-install pdo_mysql\n' "$PHP_VERSION" | docker build -q -t site-php -
+          docker compose -f .github/ci/docker-compose.yml up -d --wait --wait-timeout 90 mariadb
+          printf 'FROM %s\nRUN docker-php-ext-install pdo_mysql\n' "$PHP_IMAGE" | docker build -q -t site-php -
           docker run --rm --user "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer -v "$PWD:/app" -w /app \
-            composer:2 install --no-interaction --no-progress --quiet
+            "$COMPOSER_IMAGE" install --no-interaction --no-progress --quiet
           cat > config/database.php <<'EOF'
           <?php
           return [

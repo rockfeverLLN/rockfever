@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 
 composer() {
     docker run --rm --user "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer -v "$PWD:/app" -w /app \
-        composer:2 "$@"
+        "${COMPOSER_IMAGE:-composer:2}" "$@"
 }
 site() {
     docker run --rm --network host --user "$(id -u):$(id -g)" -v "$PWD:/app" -w /app site-php "$@"
@@ -21,6 +21,8 @@ echo "PHP syntax"
 site sh -c "find src config www -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null"
 echo "PHPStan"
 site vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+echo "Routes"
+site php bin/router-test.php
 echo "Album cookies"
 site php bin/photo-cookie-test.php
 

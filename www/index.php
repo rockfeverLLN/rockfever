@@ -47,7 +47,7 @@ $env = $container->get('env');
 
 // First, so the error pages get the nonce too
 $app->pipe(ContentSecurityPolicyMiddleware::class);
-if ($env == 'dev') {
+if ($env === 'dev' && class_exists(Whoops::class)) {
     $app->pipe(Whoops::class);
 } else {
     $app->pipe(ExceptionCatcherMiddleware::class);

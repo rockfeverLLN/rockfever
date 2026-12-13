@@ -3,8 +3,6 @@
 namespace App\Photos;
 
 use Framework\Upload;
-use Intervention\Image\Drivers\Gd\Driver as GdDriver;
-use Intervention\Image\ImageManager;
 use Psr\Http\Message\UploadedFileInterface;
 
 /**
@@ -16,6 +14,9 @@ class PhotoUpload extends Upload
     const EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
 
     protected $path = __DIR__ . '/../../storage/photos';
+
+    // Strip phone metadata (including GPS) before making any copies of the album photo.
+    protected bool $stripExif = true;
 
     protected $maxSize = 2400;
 
@@ -62,28 +63,5 @@ class PhotoUpload extends Upload
     {
         $extension = strtolower(pathinfo($file->getClientFilename(), PATHINFO_EXTENSION));
         return bin2hex(random_bytes(8)) . '.' . ($extension === 'jpeg' ? 'jpg' : $extension);
-    }
-
-    /**
-     * Phones write where and when a photo was taken in it: saving it again through GD turns it upright and drops
-     * that, before the copies are made (a JPEG XL copy keeps what's in the JPEG). Photos larger than $maxSize were
-     * already saved again when scaled down
-     */
-    protected function clean(string $path) : void
-    {
-        $exif = function_exists('exif_read_data') ? @exif_read_data($path) : false;
-        if (!$exif || !array_intersect_key($exif, ['Orientation' => 1, 'GPSLatitude' => 1, 'Make' => 1, 'DateTimeOriginal' => 1])) {
-            return;
-        }
-        [$width, $height] = getimagesize($path) ?: [0, 0];
-        if ($width * $height * 6 > 400 * 1024 * 1024) {
-            return;
-        }
-        ini_set('memory_limit', '512M');
-        try {
-            (new ImageManager(GdDriver::class))->decodePath($path)->save($path, quality: 85);
-        } catch (\Throwable $e) {
-            // Keep the photo as it was uploaded
-        }
     }
 }

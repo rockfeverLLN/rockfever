@@ -592,14 +592,17 @@
         icon.addEventListener('mouseleave', swap);
     });
 
-    // The images of the "À propos" sections (views/galleryLayout.twig): copy their URL, laid out in columns
-    if (typeof ClipboardJS === 'function') {
-        new ClipboardJS('.to-clipboard');
-    }
-    var grid = document.querySelector('.grid');
-    if (grid && typeof Masonry === 'function') {
-        new Masonry(grid, {itemSelector: '.col'});
-    }
+    // Gallery cards and the message after an upload. Leave the address selectable if clipboard access is blocked.
+    all('[data-clipboard-text]').forEach(function (button) {
+        button.addEventListener('click', async function () {
+            var url = button.dataset.clipboardText;
+            try {
+                await navigator.clipboard.writeText(url);
+            } catch (error) {
+                window.prompt('Copiez cette adresse', url);
+            }
+        });
+    });
 
     // Event form: pasting the link of the Facebook post that announces the soirée puts its text in the description
     // (src/Events/FacebookPosts.php)

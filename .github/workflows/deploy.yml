@@ -44,9 +44,10 @@ jobs:
           git clone --quiet "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
           git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
           git checkout --quiet "$GITHUB_SHA"
-      # Same PHP version as the server (set in OVH's control panel), from composer.json's config.platform
-      - name: Read PHP version
-        run: echo "PHP_VERSION=$(jq -r .config.platform.php composer.json)" >> "$GITHUB_ENV"
+      - name: Read the CI images and check the PHP version against OVH
+        run: bash .github/ci/images.sh
+      - name: Build the self-hosted fonts
+        run: bin/subset-icons.sh
       # Things that only need time, started first so they run during the steps below rather than one after the other:
       # for the copy of the site that the checks and bin/critical-css.php read, the test database (rather than a
       # service container, which the job waits for before its first step) and the site's PHP image (pdo_mysql is
@@ -57,13 +58,11 @@ jobs:
           LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_HOST: ${{ secrets.FTP_HOST }}
         run: |
-          docker run -d --name mariadb -p 3306:3306 \
-            -e MARIADB_DATABASE=rockfever -e MARIADB_USER=rockfever -e MARIADB_PASSWORD=ci -e MARIADB_ROOT_PASSWORD=ci \
-            --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 1s mariadb:11 \
+          docker compose -f .github/ci/docker-compose.yml up -d mariadb \
             > "$RUNNER_TEMP/mariadb.log" 2>&1 &
           (
             set +e
-            printf 'FROM php:%s-cli\nRUN docker-php-ext-install pdo_mysql\n' "$PHP_VERSION" | docker build -q -t site-php -
+            printf 'FROM %s\nRUN docker-php-ext-install pdo_mysql\n' "$PHP_IMAGE" | docker build -q -t site-php -
             echo $? > "$RUNNER_TEMP/site-php-status.tmp" && mv "$RUNNER_TEMP/site-php-status.tmp" "$RUNNER_TEMP/site-php-status"
           ) > "$RUNNER_TEMP/site-php.log" 2>&1 &
           # apt once hung here for good: give up on slow mirrors and a busy package lock instead of waiting forever
@@ -84,17 +83,17 @@ jobs:
       - name: Install dependencies
         run: |
           docker run --rm --user "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer -v "$PWD:/app" -w /app \
-            composer:2 install --no-interaction --ignore-platform-req=php
+            "$COMPOSER_IMAGE" install --no-interaction --ignore-platform-req=php
       # This check and PHPStan don't need the database: on the plain PHP image, while the site's is still being built
       - name: Check PHP syntax
         run: |
-          docker run --rm -v "$PWD:/app" -w /app "php:${PHP_VERSION}-cli" \
+          docker run --rm -v "$PWD:/app" -w /app "$PHP_IMAGE" \
             sh -c "find src config www -name '*.php' -print0 | xargs -0 -n1 -P$(nproc) php -l > /dev/null"
       # The same checks as on every pull request (bin/test.sh): a push that calls a method that
       # doesn't exist or breaks a page stops here instead of going live
       - name: PHPStan
         run: |
-          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/app" -w /app "php:${PHP_VERSION}-cli" \
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/app" -w /app "$PHP_IMAGE" \
             vendor/bin/phpstan analyse --no-progress --memory-limit=1G
       # A copy of the site on the test database, for the smoke test and the trimmed CSS below
       - name: Start the test site
@@ -155,7 +154,7 @@ jobs:
       - name: Remove the dev dependencies
         run: |
           docker run --rm --user "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer -v "$PWD:/app" -w /app \
-            composer:2 install --no-dev --optimize-autoloader --no-interaction --ignore-platform-req=php
+            "$COMPOSER_IMAGE" install --no-dev --optimize-autoloader --no-interaction --ignore-platform-req=php
       - name: Wait for lftp
         timeout-minutes: 10
         run: |

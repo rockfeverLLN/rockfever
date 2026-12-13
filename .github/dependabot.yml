@@ -1,26 +1,17 @@
-# Package updates. Dependabot looks every night but offers a release only a few days after
-# it came out (its default cooldown, kept on purpose: a broken or hijacked release is usually withdrawn by then). It
-# opens a pull request for each;
-# .github/workflows/test.yml tests it on a copy of the site and, if it passes, merges and deploys it, major versions
-# included. One that fails stays open with its test output, on the previous version, and is tested again on main after
-# each change to it and every day (.github/workflows/dependabot-retry.yml) until it passes or a newer release replaces it.
+# Test each update before merging and deploying it (workflows/test.yml).
+# Keep major releases separate so one incompatible update cannot hold up the others.
 version: 2
 updates:
-  # The PHP packages, for the PHP version in composer.json's config.platform (the server's, set in OVH's control panel)
   - package-ecosystem: composer
     directory: /
     schedule:
       interval: daily
-      # At night in Belgium, at a quiet minute
       time: "04:17"
       timezone: Europe/Brussels
-    # The packages composer.json requires and the ones they bring in (filp/whoops comes with middlewares/whoops)
+    # Includes require-dev and indirect dependencies in composer.lock.
     allow:
       - dependency-type: all
-    # composer.json changes only when a new version is outside its range: a minor release only updates composer.lock
     versioning-strategy: increase-if-necessary
-    # Every minor and patch release in one pull request, each new major version in its own, so one that breaks the
-    # site doesn't hold back the others
     groups:
       composer:
         update-types: [minor, patch]
@@ -28,18 +19,56 @@ updates:
     commit-message:
       prefix: Update
 
-  # The JavaScript libraries loaded from jsDelivr: TinyMCE and its French translation, clipboard.js, Masonry, Chart.js. Their
-  # versions are in package.json, which Framework\Twig\CdnExtension reads to build their URLs
+  # Exact versions used by CdnExtension and by the self-hosted font build.
   - package-ecosystem: npm
-    directory: /
+    directories:
+      - /
+      - /.github/fonts
     schedule:
       interval: daily
-      time: "04:17"
+      time: "04:22"
       timezone: Europe/Brussels
+    allow:
+      - dependency-type: all
     versioning-strategy: increase
     groups:
       javascript:
         update-types: [minor, patch]
     open-pull-requests-limit: 10
+    commit-message:
+      prefix: Update
+
+  - package-ecosystem: pip
+    directory: /.github/fonts
+    schedule:
+      interval: daily
+      time: "04:27"
+      timezone: Europe/Brussels
+    groups:
+      font-tools:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: Update
+
+  - package-ecosystem: docker-compose
+    directory: /.github/ci
+    schedule:
+      interval: daily
+      time: "04:32"
+      timezone: Europe/Brussels
+    # OVH sets PHP's major.minor. Only the patch level can move independently of the server.
+    ignore:
+      - dependency-name: php
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+    commit-message:
+      prefix: Update
+
+  # Also cover any external action or reusable workflow added in the future.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: daily
+      time: "04:37"
+      timezone: Europe/Brussels
     commit-message:
       prefix: Update

@@ -4,7 +4,7 @@
     font-style: normal;
     font-weight: 400;
     font-display: block;
-    src: url(/fonts/material-icons.woff2?v=5eaf69cb) format('woff2');
+    src: url(/fonts/material-icons.woff2?v=7ca7a193) format('woff2');
 }
 
 .material-icons {
@@ -30,7 +30,7 @@
     font-style: normal;
     font-weight: 100 900;
     font-display: swap;
-    src: url(/fonts/inter.woff2?v=8e433c05) format('woff2');
+    src: url(/fonts/inter.woff2?v=1795f650) format('woff2');
 }
 
 /* Arial resized to Inter's measurements, shown until Inter arrives: the text then keeps its place instead of
@@ -3181,7 +3181,7 @@ a.event-list-stat:hover, a.event-list-stat:focus-visible {
     font-style: normal;
     font-weight: 400;
     font-display: block;
-    src: url(/fonts/mdi.woff2?v=da4cb1cf) format('woff2');
+    src: url(/fonts/mdi.woff2?v=7830d442) format('woff2');
 }
 
 .mdi:before {
@@ -3193,42 +3193,42 @@ a.event-list-stat:hover, a.event-list-stat:focus-visible {
     -webkit-font-smoothing: antialiased;
 }
 
-.mdi-account-multiple:before { content: "\F00E"; }
-.mdi-calendar:before { content: "\F0ED"; }
-.mdi-calendar-multiple:before { content: "\F0F1"; }
-.mdi-calendar-plus:before { content: "\F0F3"; }
-.mdi-camera:before { content: "\F100"; }
-.mdi-chart-bar:before { content: "\F128"; }
-.mdi-chevron-down:before { content: "\F140"; }
-.mdi-chevron-left:before { content: "\F141"; }
-.mdi-chevron-right:before { content: "\F142"; }
-.mdi-chevron-up:before { content: "\F143"; }
-.mdi-clock:before { content: "\F150"; }
-.mdi-close:before { content: "\F156"; }
-.mdi-cloud-upload:before { content: "\F167"; }
-.mdi-credit-card:before { content: "\F19B"; }
-.mdi-delete:before { content: "\F1C0"; }
-.mdi-download:before { content: "\F1DA"; }
-.mdi-email-outline:before { content: "\F1F0"; }
-.mdi-eye:before { content: "\F208"; }
-.mdi-eye-off:before { content: "\F209"; }
-.mdi-facebook:before { content: "\F20C"; }
-.mdi-facebook-box:before { content: "\F20D"; }
-.mdi-format-list-bulleted:before { content: "\F279"; }
-.mdi-google:before { content: "\F2AD"; }
-.mdi-home:before { content: "\F2DC"; }
-.mdi-instagram:before { content: "\F2FE"; }
-.mdi-lock:before { content: "\F33E"; }
-.mdi-lock-open:before { content: "\F33F"; }
-.mdi-logout:before { content: "\F343"; }
-.mdi-map-marker:before { content: "\F34E"; }
-.mdi-menu-down:before { content: "\F35D"; }
-.mdi-music:before { content: "\F759"; }
-.mdi-pencil:before { content: "\F3EB"; }
-.mdi-play:before { content: "\F40A"; }
-.mdi-plus:before { content: "\F415"; }
-.mdi-send:before { content: "\F48A"; }
-.mdi-view-dashboard:before { content: "\F56E"; }
-.mdi-weather-night:before { content: "\F594"; }
-.mdi-white-balance-sunny:before { content: "\F5A8"; }
+.mdi-account-multiple:before { content: "\F000E"; }
+.mdi-calendar:before { content: "\F00ED"; }
+.mdi-calendar-multiple:before { content: "\F00F1"; }
+.mdi-calendar-plus:before { content: "\F00F3"; }
+.mdi-camera:before { content: "\F0100"; }
+.mdi-chart-bar:before { content: "\F0128"; }
+.mdi-chevron-down:before { content: "\F0140"; }
+.mdi-chevron-left:before { content: "\F0141"; }
+.mdi-chevron-right:before { content: "\F0142"; }
+.mdi-chevron-up:before { content: "\F0143"; }
+.mdi-clock:before { content: "\F0954"; }
+.mdi-close:before { content: "\F0156"; }
+.mdi-cloud-upload:before { content: "\F0167"; }
+.mdi-credit-card:before { content: "\F0FEF"; }
+.mdi-delete:before { content: "\F01B4"; }
+.mdi-download:before { content: "\F01DA"; }
+.mdi-earth:before { content: "\F01E7"; }
+.mdi-email-outline:before { content: "\F01F0"; }
+.mdi-eye:before { content: "\F0208"; }
+.mdi-eye-off:before { content: "\F0209"; }
+.mdi-facebook:before { content: "\F020C"; }
+.mdi-format-list-bulleted:before { content: "\F0279"; }
+.mdi-google:before { content: "\F02AD"; }
+.mdi-home:before { content: "\F02DC"; }
+.mdi-instagram:before { content: "\F02FE"; }
+.mdi-lock:before { content: "\F033E"; }
+.mdi-lock-open:before { content: "\F033F"; }
+.mdi-logout:before { content: "\F0343"; }
+.mdi-map-marker:before { content: "\F034E"; }
+.mdi-menu-down:before { content: "\F035D"; }
+.mdi-music:before { content: "\F075A"; }
+.mdi-pencil:before { content: "\F03EB"; }
+.mdi-play:before { content: "\F040A"; }
+.mdi-plus:before { content: "\F0415"; }
+.mdi-send:before { content: "\F048A"; }
+.mdi-view-dashboard:before { content: "\F056E"; }
+.mdi-weather-night:before { content: "\F0594"; }
+.mdi-white-balance-sunny:before { content: "\F05A8"; }
 /* End of Material Design Icons */
