@@ -437,6 +437,43 @@ nav.photos-crumbs a:hover {
     color: var(--photos-dark-muted);
 }
 
+.photos-photographer {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.photos-photographer > span:first-child {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+    text-decoration-color: rgba(255, 255, 255, 0.4);
+    transition: text-decoration-color 0.2s ease;
+}
+
+.photos-photographer .mdi {
+    font-size: 1.25em;
+    line-height: 1;
+    letter-spacing: 0;
+}
+
+.photos-photographer:hover, .photos-photographer:focus-visible {
+    color: #fff;
+}
+
+.photos-photographer:hover > span:first-child, .photos-photographer:focus-visible > span:first-child {
+    text-decoration-color: currentColor;
+}
+
+.photos-photographer:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+    border-radius: 2px;
+}
+
 .photos-download-all {
     flex: none;
     display: inline-flex;
