@@ -1,7 +1,6 @@
 <?php
 
 
-use Faker\Factory;
 use Phinx\Seed\AbstractSeed;
 
 class AboutSectionsSeeder extends AbstractSeed
@@ -16,17 +15,15 @@ class AboutSectionsSeeder extends AbstractSeed
      */
     public function run(): void
     {
-        $faker = Factory::create('fr_FR');
-
         $data = [
             [
                 "title"     =>  "Le Staff Rock Fever",
-                "content"   =>  $faker->text(300),
+                "content"   =>  "L’équipe vous accueille à chaque soirée et vous aide à faire vos premiers pas sur la piste.",
                 "position"  =>  "1"
             ],
             [
                 "title"     =>  "L'association UTUC",
-                "content"   =>  $faker->text(300),
+                "content"   =>  "L’association organise les soirées Rock Fever à Louvain-la-Neuve.",
                 "position"  =>  "2"
             ]
         ];

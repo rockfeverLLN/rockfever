@@ -1,6 +1,6 @@
 // Opens the pages that use JavaScript in headless Chrome and fails if a script throws, logs an error, doesn't
 // load, or if a widget doesn't work. bin/smoke-test.sh only checks the HTML answers, this checks that the site's
-// own widgets (www/js/script.js, guests.js) and TinyMCE, clipboard.js, Masonry and Chart.js still work after an update.
+// own widgets (www/js/script.js, guests.js) and TinyMCE and Chart.js still work after an update.
 // Used by bin/test.sh on every pull request, with no npm packages: Node talks to Chrome over its
 // DevTools protocol.
 //
@@ -68,7 +68,14 @@ const PAGES = [
         + " && !!tinymce.get()[0].ui.registry.getAll().buttons.imageuploader"],
     // The settings page: TinyMCE on the R.O.I. and the conditions
     ['/admin/values', "tinymce.get().length === 2 && tinymce.get().every(e => e.initialized)"],
-    ['/admin/about/gallery', "new ClipboardJS('.to-clipboard') && !!Masonry.data(document.querySelector('.grid'))"],
+    // Check both columns and the address passed to the clipboard without changing the system clipboard.
+    ['/admin/about/gallery', "(() => {"
+        + " const gallery = document.querySelector('.about-gallery');"
+        + " const card = gallery.querySelector('.card');"
+        + " let copied; navigator.clipboard.writeText = async text => { copied = text; };"
+        + " card.querySelector('button').click();"
+        + " return copied === card.querySelector('input').value && getComputedStyle(gallery).columnCount === '2'"
+        + " && getComputedStyle(card).breakInside === 'avoid'; })()"],
     // In Instagram's browser, a calendar link that can't leave for the real browser ends on the help popup. The third
     // value is the browser the page is opened as
     ['/calendrier', "(window.tapped || (window.tapped = true, document.querySelector('.calendar-subscribe a').click()),"

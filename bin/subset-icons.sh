@@ -1,22 +1,26 @@
 #!/usr/bin/env bash
-# Rebuilds www/fonts/material-icons.woff2 with only the Material Icons used in the templates.
-# Run it after using a new icon. Needs fonttools: brew install fonttools
+# Build the self-hosted fonts from the same package versions locally, in tests and on deploy.
+# Requires Node/npm and Python 3 with pip. All build dependencies stay in a temporary directory.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # Every <i class="material-icons ...">name</i> in the templates and PHP code
-ICONS=$(grep -rhoE "material-icons[^>]*>[a-z_0-9]+<" views src | sed -E 's/.*>([a-z_0-9]+)</\1/' | sort -u | tr '\n' ' ')
+ICONS=$(grep -rhoE --include='*.twig' --include='*.php' "material-icons[^>]*>[a-z_0-9]+<" views src | sed -E 's/.*>([a-z_0-9]+)</\1/' | sort -u | tr '\n' ' ')
 echo "Icons: $ICONS"
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
-CSS=$(curl -fsS -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/150 Safari/537.36" \
-    "https://fonts.googleapis.com/icon?family=Material+Icons")
-curl -fsS "$(grep -o 'https://fonts.gstatic.com[^)]*' <<< "$CSS" | head -1)" -o "$TMP/full.woff2"
+cp .github/fonts/package*.json "$TMP/"
+(cd "$TMP" && npm ci --ignore-scripts --no-audit --no-fund)
+PYTHON=${PYTHON:-python3}
+"$PYTHON" -m pip install --quiet --disable-pip-version-check --target "$TMP/python" --only-binary=:all: \
+    -r .github/fonts/requirements.txt
+export PYTHONPATH="$TMP/python"
+FONTS="$TMP/node_modules"
+cp "$FONTS/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2" www/fonts/inter.woff2
+cp "$FONTS/@fontsource-variable/inter/LICENSE" www/fonts/inter-LICENSE.txt
 
-# The Python that comes with Homebrew's fonttools
-PYTHON=${PYTHON:-$(head -1 "$(command -v pyftsubset)" | sed 's/^#!//')}
-"$PYTHON" - "$TMP/full.woff2" www/fonts/material-icons.woff2 "$ICONS" <<'PY'
+"$PYTHON" - "$FONTS/material-icons/iconfont/material-icons.woff2" www/fonts/material-icons.woff2 "$ICONS" <<'PY'
 import sys
 from fontTools.ttLib import TTFont
 from fontTools import subset
@@ -56,19 +60,20 @@ ls -l www/fonts/material-icons.woff2
 
 # Material Design Icons (<i class="mdi mdi-name">): same idea, the font and its CSS rules go in www/fonts/mdi.woff2
 # and in the generated block at the end of www/css/style.css
-MDI_ICONS=$(grep -rhoE "mdi-[a-z0-9-]+" views src www/js/script.js | sort -u | tr '\n' ' ')
+MDI_ICONS=$(grep -rhoE --include='*.twig' --include='*.php' --include='*.js' "mdi-[a-z0-9-]+" views src www/js/script.js | sort -u | tr '\n' ' ')
 echo "MDI icons: $MDI_ICONS"
-MDI=https://cdn.jsdelivr.net/npm/@mdi/font@2.1.19
-curl -fsS "$MDI/css/materialdesignicons.min.css" -o "$TMP/mdi.css"
-curl -fsS "$MDI/fonts/materialdesignicons-webfont.woff2" -o "$TMP/mdi.woff2"
-"$PYTHON" - "$TMP/mdi.css" "$TMP/mdi.woff2" www/fonts/mdi.woff2 www/css/style.css "$MDI_ICONS" <<'PY'
+MDI="$FONTS/@mdi/font"
+"$PYTHON" - "$MDI/css/materialdesignicons.min.css" "$MDI/fonts/materialdesignicons-webfont.woff2" www/fonts/mdi.woff2 www/css/style.css "$MDI_ICONS" <<'PY'
 import re, sys
 from fontTools.ttLib import TTFont
 from fontTools import subset
 
 css_src, font_src, font_dst, style, classes = sys.argv[1:6]
-codes = dict(re.findall(r'\.(mdi-[a-z0-9-]+):before\{content:"\\([0-9A-F]+)"', open(css_src).read()))
-icons = {c: codes[c] for c in classes.split() if c in codes}
+codes = dict(re.findall(r'\.(mdi-[a-z0-9-]+)::?before\{content:"\\([0-9A-F]+)"', open(css_src).read()))
+missing = set(classes.split()) - codes.keys()
+if missing:
+    sys.exit('missing MDI icons: %s' % ' '.join(sorted(missing)))
+icons = {c: codes[c] for c in classes.split()}
 font = TTFont(font_src, recalcTimestamp=False)
 options = subset.Options()
 options.flavor = 'woff2'
@@ -76,14 +81,6 @@ options.name_IDs = ['*']
 s = subset.Subsetter(options)
 s.populate(unicodes=[int(code, 16) for code in icons.values()])
 s.subset(font)
-# MDI 2.x gives every glyph a left side bearing of 0 although its outline starts further right. Browsers line the
-# outline's left edge up with that bearing, which draws every icon 1/8 of its size to the left of center
-glyf, hmtx = font['glyf'], font['hmtx']
-for name in font.getGlyphOrder():
-    glyph = glyf[name]
-    if glyph.numberOfContours:
-        glyph.recalcBounds(glyf)
-        hmtx[name] = (hmtx[name][0], glyph.xMin)
 font.flavor = 'woff2'
 font.save(font_dst)
 
@@ -103,7 +100,7 @@ PY
 ls -l www/fonts/mdi.woff2
 
 # Browsers keep fonts for a year: point every reference to the new files with a version from their content
-for FONT in material-icons mdi; do
+for FONT in material-icons mdi inter; do
     VERSION=$(shasum www/fonts/$FONT.woff2 | cut -c1-8)
-    perl -pi -e "s{/fonts/$FONT\.woff2(\?v=[0-9a-f]+)?}{/fonts/$FONT.woff2?v=$VERSION}g" www/css/style.css views/layout.twig views/critical.css
+    perl -pi -e "s{/fonts/$FONT\.woff2(\?v=[0-9a-f]+)?}{/fonts/$FONT.woff2?v=$VERSION}g" www/css/style.css views/layout.twig
 done

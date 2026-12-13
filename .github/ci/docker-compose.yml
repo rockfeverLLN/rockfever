@@ -1,0 +1,21 @@
+# The same images are used to test pull requests and prepare deployments.
+services:
+  php:
+    image: php:8.5.13-cli
+  composer:
+    image: composer:2.11.3
+  mariadb:
+    image: mariadb:11.8.10
+    container_name: mariadb
+    environment:
+      MARIADB_DATABASE: rockfever
+      MARIADB_USER: rockfever
+      MARIADB_PASSWORD: ci
+      MARIADB_ROOT_PASSWORD: ci
+    ports:
+      - "127.0.0.1:3306:3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 1s
+      timeout: 5s
+      retries: 60

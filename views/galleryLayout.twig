@@ -3,7 +3,10 @@
 <head>
     <title>{% block title %}Galerie - Rock Fever{% endblock %}</title>
 
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+    <style>
+        .about-gallery { column-count: 2; column-gap: 1.5rem; }
+        .about-gallery .card { break-inside: avoid; }
+    </style>
     <link type="text/css" rel="stylesheet" href="{{ asset('/css/base.css') }}"/>
     <link  href="{{ asset('/css/style.css') }}" rel="stylesheet"/>
     <link rel="shortcut icon" type="image/png" href="{{ __DIR__ }}/images/favicon.png"/>
@@ -24,9 +27,6 @@
     {% endblock %}
 </main>
 
-<script nonce="{{ csp_nonce }}" src="{{ cdn('clipboard', 'dist/clipboard.min.js') }}"></script>
-<script nonce="{{ csp_nonce }}" src="{{ cdn('masonry-layout', 'dist/masonry.pkgd.min.js') }}"></script>
-{#- script.js copies the URLs with clipboard.js and lays the images out with Masonry #}
 <script nonce="{{ csp_nonce }}" type="text/javascript" src="{{ asset('/js/script.js') }}"></script>
 </body>
 </html>

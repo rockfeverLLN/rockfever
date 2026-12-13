@@ -56,10 +56,10 @@ class AboutGalleryAction extends FormAction
             } else {
                 $image = htmlspecialchars($image, ENT_QUOTES);
                 $this->flash->success(
-                    '<a class="btn-floating right waves-effect waves-light red to-clipboard" ' .
+                    '<button type="button" class="btn-floating right waves-effect waves-light red" aria-label="Copier l’adresse" ' .
                     'data-clipboard-text="/images/about/'.$image.'">' .
                     '<i class="material-icons">content_copy</i>' .
-                    '</a>' .
+                    '</button>' .
                     $this->messages['edit'] . "/images/about/" . $image
                 );
             }
