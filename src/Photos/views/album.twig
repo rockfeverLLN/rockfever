@@ -63,7 +63,8 @@
         {% if photos|length %}
             <ul class="photos-grid">
                 {% for photo in photos %}
-                    <li class="photos-tile">
+                    {%- set ratio = photo.width > 0 and photo.height > 0 ? photo.width / photo.height : 1.5 %}
+                    <li class="photos-tile" style="--ratio: {{ ratio|number_format(4, '.', '') }}">
                         {#- Without the script, the link opens the photo itself #}
                         <a href="{{ path('photos.file', {id: photo.id, size: 'full'}) }}"
                            data-large="{{ path('photos.file', {id: photo.id, size: '1600'}) }}"
@@ -78,11 +79,11 @@
                                 loading="lazy" isn't enough: a browser extension that copies the page (password managers, ad
                                 blockers) makes the browser load the copy's lazy images at once, 25 MB for 500 photos #}
                             <img {% if loop.index > 12 %}data-{% endif %}src="{{ src }}" {% if loop.index > 12 %}data-{% endif %}srcset="{{ srcset }}"
-                                 sizes="(max-width: 600px) 50vw, (max-width: 1100px) 33vw, 25vw"
+                                 sizes="(max-width: 700px) {{ ratio > 1 ? '90vw' : '50vw' }}, (max-width: 1100px) {{ ratio > 1 ? '45vw' : '25vw' }}, {{ ratio > 1 ? '32vw' : '16vw' }}"
                                  width="{{ photo.width }}" height="{{ photo.height }}"
                                  style="aspect-ratio: {{ photo.width }} / {{ photo.height }}"
                                  alt="" {% if loop.index > 12 %}loading="lazy" {% endif %}decoding="async">
-                            {%- if loop.index > 12 %}<noscript><img src="{{ src }}" alt="" loading="lazy"></noscript>{% endif %}
+                            {%- if loop.index > 12 %}<noscript><img src="{{ src }}" width="{{ photo.width }}" height="{{ photo.height }}" style="aspect-ratio: {{ photo.width }} / {{ photo.height }}" alt="" loading="lazy"></noscript>{% endif %}
 
                         </a>
                         <a class="photos-tile-download" href="{{ path('photos.file', {id: photo.id, size: 'full'}) }}?download"

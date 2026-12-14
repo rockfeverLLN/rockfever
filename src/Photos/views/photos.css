@@ -519,26 +519,37 @@ nav.photos-crumbs a:hover {
     text-decoration-thickness: 1px;
 }
 
-/* Masonry: columns of photos, each shown whole */
+/* Justified rows: photos flow left to right, each shown whole at the same row height */
 .photos-grid {
-    column-count: 4;
-    column-gap: 24px;
+    --row-height: clamp(170px, 19vw, 300px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 24px;
     margin: 0;
     padding: 56px 0 0;
     list-style: none;
 }
 
-/* No content-visibility: auto on tiles: its placeholder height rebalances the CSS columns as you scroll, making
-   photos jump between columns. Each <img> already reserves its exact aspect ratio */
+/* Keeps the last row at the same height instead of stretching a few photos across the full width */
+.photos-grid::after {
+    content: '';
+    flex: 999999 0 0px;
+}
+
 .photos-tile {
     position: relative;
-    break-inside: avoid;
-    margin: 0 0 24px;
-    background: #161616;
+    flex: calc(var(--ratio, 1.5) * 100) 1 calc(var(--row-height) * var(--ratio, 1.5));
+    min-width: 0;
+    max-width: 100%;
 }
 
 .photos-tile a {
     display: block;
+}
+
+.photos-tile > a[data-large] {
+    background: #161616;
 }
 
 /* Download button in the corner, over a shadow at the bottom of the photo. On hover or keyboard focus: phones,
@@ -639,12 +650,7 @@ nav.photos-crumbs a:hover {
 
 @media (max-width: 1100px) {
     .photos-grid {
-        column-count: 3;
-        column-gap: 16px;
-    }
-
-    .photos-tile {
-        margin-bottom: 16px;
+        gap: 16px;
     }
 }
 
@@ -684,13 +690,9 @@ nav.photos-crumbs a:hover {
     }
 
     .photos-grid {
-        column-count: 2;
-        column-gap: 8px;
+        --row-height: 150px;
+        gap: 8px;
         padding-top: 16px;
-    }
-
-    .photos-tile {
-        margin-bottom: 8px;
     }
 
     .photos-albums {
