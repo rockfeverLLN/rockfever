@@ -85,7 +85,8 @@ foreach ($images as $file) {
     $copy = "$path.jxl";
     // Browsers ask for the favicon on their own, without saying they read JPEG XL there
     // and the images that have a JPEG XL version of their own, which the pages ask for by name (bg.webp => bg.jxl)
-    if (!in_array($extension, ['jpg', 'jpeg', 'png', 'webp']) || $path === 'www/images/favicon.png' || is_file($copy)
+    if (!in_array($extension, ['jpg', 'jpeg', 'png', 'webp']) || $path === 'www/images/favicon.png'
+        || str_contains($path, '/media/') || is_file($copy)
         || is_file(substr($path, 0, -strlen($extension)) . 'jxl')
     ) {
         continue;

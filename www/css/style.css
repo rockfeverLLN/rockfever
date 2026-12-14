@@ -3401,18 +3401,18 @@ a.event-list-stat:hover, a.event-list-stat:focus-visible {
 
     /* A section's photo: small, at the top right with the text beside it, wherever it is in the text written in the
        admin (often at its end) */
-    .site .home-section :has(> :is(div, p) > img) {
+    .site .home-section :has(> :is(div, p) > :is(img, picture)) {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         column-gap: 5mm;
         align-items: start;
     }
 
-    .site .home-section :has(> :is(div, p) > img) > * {
+    .site .home-section :has(> :is(div, p) > :is(img, picture)) > * {
         grid-column: 1;
     }
 
-    .site .home-section :has(> :is(div, p) > img) > :is(div, p):has(> img) {
+    .site .home-section :has(> :is(div, p) > :is(img, picture)) > :is(div, p):has(> :is(img, picture)) {
         grid-column: 2;
         grid-row: 1 / span 20;
         margin: 0;
