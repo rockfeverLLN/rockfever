@@ -65,8 +65,9 @@ fi
 
 # A font dependency update can change the built files without changing the snapshots in git.
 # Upload the fonts, their CSS and preload URLs together with the generated page styles.
-for built in views/critical.css www/css/site.css views/layout.twig www/css/style.css \
-    www/fonts/{inter,material-icons,mdi}.woff2 www/fonts/inter-LICENSE.txt; do
+for built in views/critical.css www/css/site.css views/layout.twig views/noscriptIcons.twig www/css/style.css \
+    src/Events/views/admin/list.print.twig www/images/icons.svg www/images/icons.png \
+    www/fonts/inter.woff2 www/fonts/inter-LICENSE.txt; do
     if [ -f "$built" ]; then
         echo "  upload $built (built)"
         COMMANDS+=" put $(quote "$built") -o $(quote "$built");"

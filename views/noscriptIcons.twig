@@ -1,0 +1,8 @@
+{#- Raster PNG fallbacks when JavaScript is disabled (e.g. Tor Browser Safest, which also disables SVG and @font-face).
+    Browsers with JS enabled ignore <noscript> completely and render the vector SVGs from style.css and base.css. -#}
+<noscript><style>
+.mdi:before { -webkit-mask-image: url(/images/icons.png?v=cd138415); mask-image: url(/images/icons.png?v=cd138415); }
+[type="checkbox"]:checked { --checkbox-icon: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwBAMAAAClLOS0AAAAMFBMVEUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABaPxwLAAAAEHRSTlMAESIzRFVmd4iZqrvM3e7/dpUBFQAAAKxJREFUeNrtksEJAjEURAeDYcHLduHNBgStwB62gxwsQEvwpG3Yj0XktCui8DxsILj5uXkS5xKYzyOZ+ZF+V8u97c8jR3Owgd7yXYRnBTAHLgL3CsC1AjxqwOn7QO7mE8jdTIAVDOYNB6ArgJnUSjpL0rqVdMlP2TIiRYYGYLAyBIDOCO0Beit0ALBa8iQVLYXRL2v1FSAh1h58BZCCDUjN9Gu4dL5ui53+kqQ3FoKoROSCPVwAAAAASUVORK5CYII="); }
+[type="checkbox"]:indeterminate { --checkbox-icon: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwBAMAAAClLOS0AAAAMFBMVEUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABaPxwLAAAAEHRSTlMAESIzRFVmd4iZqrvM3e7/dpUBFQAAAGJJREFUeNpjYBgFwxQwMjAwMJjbnUcSYtbrhrI4/6OBg1CJ+egSfwQgWv9jgAIGBiYGBhZMmx0YGJig9mMAJgaGv5iiFyDUeXQr/ilAJGTQJR4zQGx+WuOAYtDfjNGIH84AAKrdXqaLZ099AAAAAElFTkSuQmCC"); }
+select:not(.browser-default) { background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwBAMAAAClLOS0AAAAMFBMVEUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABaPxwLAAAAEHRSTlMAESIzRFVmd4iZqrvM3e7/dpUBFQAAAGhJREFUeNpjYBgFwxQwQmlBuMh7CMUC5eb4Qxl8Zh9QdHA8hfIvQ1UwQyX+SGhANDj9QLUDqgWuAa4DqgWuAaGDgePpByQNCB0MfyQ0kDQgA4639zZi92zfawHsEhwbcYWPwGgSGXoAAFSCGGNsb3YwAAAAAElFTkSuQmCC"); background-size: 24px 24px; }
+</style></noscript>

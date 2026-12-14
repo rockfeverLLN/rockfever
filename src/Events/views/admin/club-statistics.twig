@@ -36,56 +36,56 @@
             <div class="row stat-grid">
                 <div class="col s6 l3">
                     <div class="card card-statistics koamaru white-text">
-                        <i class="material-icons stat-back" aria-hidden="true">groups</i>
+                        <i class="mdi mdi-account-group stat-back" aria-hidden="true"></i>
                         <span class="stat">{{ totals.average|number_format(0, ',', ' ') }}</span>
                         <p>Présents en moyenne par soirée<br><small>{{ totals.attendances|number_format(0, ',', ' ') }} présences en tout</small></p>
                     </div>
                 </div>
                 <div class="col s6 l3">
                     <div class="card card-statistics red white-text">
-                        <i class="material-icons stat-back" aria-hidden="true">event_busy</i>
+                        <i class="mdi mdi-calendar-remove stat-back" aria-hidden="true"></i>
                         <span class="stat">{{ format.percent(totals.noShowRate) }}</span>
                         <p>De no-shows<br><small>{{ totals.noShows }} inscrits sur {{ totals.endedRegistered }} ne sont pas venus{% if totals.live %}, sans la soirée en cours{% endif %}</small></p>
                     </div>
                 </div>
                 <div class="col s6 l3">
                     <div class="card card-statistics stat-teal white-text">
-                        <i class="material-icons stat-back" aria-hidden="true">replay</i>
+                        <i class="mdi mdi-replay stat-back" aria-hidden="true"></i>
                         <span class="stat">{{ format.percent(totals.repeaterRate) }}</span>
                         <p>Des danseurs sont venus plusieurs fois<br><small>{{ totals.repeaters }} sur {{ totals.dancers }} danseurs différents</small></p>
                     </div>
                 </div>
                 <div class="col s6 l3">
                     <div class="card card-statistics green white-text">
-                        <i class="material-icons stat-back" aria-hidden="true">person_add</i>
+                        <i class="mdi mdi-account-plus stat-back" aria-hidden="true"></i>
                         <span class="stat">{{ totals.newcomers }}</span>
                         <p>Nouveaux danseurs<br><small>{{ format.percent(totals.newcomerRate) }} des danseurs de la période</small></p>
                     </div>
                 </div>
                 <div class="col s6 l3">
                     <div class="card card-statistics purple white-text">
-                        <i class="material-icons stat-back" aria-hidden="true">favorite</i>
+                        <i class="mdi mdi-heart stat-back" aria-hidden="true"></i>
                         <span class="stat">{{ format.percent(totals.newcomersBackRate) }}</span>
                         <p>Des nouveaux sont revenus<br><small>au moins une fois, après leur première soirée</small></p>
                     </div>
                 </div>
                 <div class="col s6 l3">
                     <div class="card card-statistics stat-indigo white-text">
-                        <i class="material-icons stat-back" aria-hidden="true">loyalty</i>
+                        <i class="mdi mdi-tag-heart stat-back" aria-hidden="true"></i>
                         <span class="stat">{{ format.percent(totals.returningRate) }}</span>
                         <p>Des présences viennent d'habitués<br><small>{{ totals.visitsPerDancer|number_format(1, ',', ' ') }} soirées par danseur en moyenne</small></p>
                     </div>
                 </div>
                 <div class="col s6 l3">
                     <div class="card card-statistics orange white-text">
-                        <i class="material-icons stat-back" aria-hidden="true">add</i>
+                        <i class="mdi mdi-plus stat-back" aria-hidden="true"></i>
                         <span class="stat">{{ format.percent(totals.walkInRate) }}</span>
                         <p>Sont venus sans s'inscrire<br><small>{{ totals.walkIns }} entrées à la porte, {{ totals.vip }} VIP</small></p>
                     </div>
                 </div>
                 <div class="col s6 l3">
                     <div class="card card-statistics stat-slate white-text">
-                        <i class="material-icons stat-back" aria-hidden="true">emoji_events</i>
+                        <i class="mdi mdi-trophy stat-back" aria-hidden="true"></i>
                         <span class="stat">{{ totals.record.came }}</span>
                         <p>Record de présents<br><small>{{ totals.record.title|excerpt(30) }}, {{ totals.record.date|date('d/m/Y') }}</small></p>
                     </div>

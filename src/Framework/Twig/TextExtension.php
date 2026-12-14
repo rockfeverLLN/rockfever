@@ -534,10 +534,10 @@ class TextExtension extends \Twig\Extension\AbstractExtension
     public function statusToText(int $status)
     {
         $statusToText = [
-            "<i class='material-icons'>check_box_outline_blank</i>",
-            "<i class='material-icons green-text'>check_box</i>",
-            "<i class='material-icons amber-text'>star</i>",
-            "<i class='material-icons'>exposure_plus_1</i>"
+            "<i class='mdi mdi-checkbox-blank-outline' aria-hidden='true'></i>",
+            "<i class='mdi mdi-checkbox-marked green-text' aria-hidden='true'></i>",
+            "<i class='mdi mdi-star amber-text' aria-hidden='true'></i>",
+            "<i class='mdi mdi-numeric-positive-1' aria-hidden='true'></i>"
         ];
         return $statusToText[$status];
     }

@@ -1,3 +1,3 @@
-# Build-time only. Brotli lets fontTools read and write WOFF2.
+# Build-time only. Extracts vector paths (fonttools) and rasterizes PNG fallbacks (pillow) from @mdi/font.
 fonttools==4.69.1
-brotli==1.2.1
+pillow==13.0.0

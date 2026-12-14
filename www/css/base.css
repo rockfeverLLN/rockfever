@@ -1850,6 +1850,8 @@ nav .sidenav-trigger:focus {
 nav .sidenav-trigger i,
 nav .sidenav-trigger svg {
     display: block;
+    height: 24px;
+    line-height: 24px;
 }
 
 nav .brand-logo {

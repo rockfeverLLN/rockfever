@@ -101,7 +101,7 @@
                 {% set event = soiree.event %}
                 <details name="events-accordion"{% if loop.first %} open{% endif %}>
                     <summary class="collapsible-header" style="position: relative;">
-                        <i class="material-icons" aria-hidden="true">event</i>{{ soiree.label }} {{ soiree.year }}
+                        <i class="mdi mdi-calendar" aria-hidden="true"></i>{{ soiree.label }} {{ soiree.year }}
                         {% if soiree.week %}<span class="grey-text">&nbsp;· {{ soiree.week }}</span>{% endif %}
                         &nbsp;&nbsp;&nbsp;&nbsp;
                         {% if soiree.cancelled %}
@@ -113,7 +113,7 @@
                         {% endif %}
                         {% if event %}
                             <div style="position: absolute; right:30px">
-                                <i class="material-icons left" aria-hidden="true">supervisor_account</i>
+                                <i class="mdi mdi-account-multiple left" aria-hidden="true"></i>
                                 <strong>{{ participants[event.id] | default(0) }}</strong>
                                 participants
                             </div>

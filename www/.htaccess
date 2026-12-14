@@ -64,7 +64,7 @@ AddType "text/plain; charset=utf-8" .txt
 # Versioned CSS, JS, fonts and images (?v=, see AssetExtension and TextExtension) get a new URL whenever they change:
 # keep them for a year without revalidation
 <IfModule mod_headers.c>
-    <FilesMatch "(?i)\.(css|js|woff2|jpe?g|png|webp|jxl)$">
+    <FilesMatch "(?i)\.(css|js|woff2|jpe?g|png|webp|jxl|svg)$">
         <If "%{QUERY_STRING} =~ /(^|&)v=/">
             Header set Cache-Control "public, max-age=31536000, immutable"
             Header unset Expires

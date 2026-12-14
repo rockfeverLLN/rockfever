@@ -4,10 +4,10 @@
 
         <span>
             {% if dancer.status == 2 %}
-                <i class="material-icons amber-text left" aria-hidden="true">star</i><span class="sr-only">VIP :</span>
+                <i class="mdi mdi-star amber-text left" aria-hidden="true"></i><span class="sr-only">VIP :</span>
             {% endif %}
             {% if dancer.status == 3 %}
-                <i class="material-icons koamaru-text left" aria-hidden="true">exposure_plus_1</i><span class="sr-only">Sans inscription :</span>
+                <i class="mdi mdi-numeric-positive-1 koamaru-text left" aria-hidden="true"></i><span class="sr-only">Sans inscription :</span>
             {% endif %}
             <span class="guest-name">{{ dancer.firstname }}</span> <b class="guest-name">{{ dancer.lastname }}</b>
         </span>
@@ -25,7 +25,7 @@
                 data-dancer="{{ dancer.id }}" data-remove
                 aria-label="Supprimer {{ dancer.firstname }} {{ dancer.lastname }} de la liste" title="Supprimer de la liste"
         >
-            <i class="material-icons" aria-hidden="true">delete</i>
+            <i class="mdi mdi-delete" aria-hidden="true"></i>
         </button>
 
         {% if dancer.status == 0 %}
@@ -35,7 +35,7 @@
                     data-dancer="{{ dancer.id }}" data-status="2"
                     aria-label="Marquer {{ dancer.firstname }} {{ dancer.lastname }} présent en VIP" title="VIP"
             >
-                <i class="material-icons" aria-hidden="true">star</i>
+                <i class="mdi mdi-star" aria-hidden="true"></i>
             </button>
         {% endif %}
 
@@ -45,7 +45,7 @@
                     data-dancer="{{ dancer.id }}" data-status="1"
                     aria-label="Marquer {{ dancer.firstname }} {{ dancer.lastname }} présent"
             >
-                <i class="material-icons left" aria-hidden="true">check</i> Ajouter
+                <i class="mdi mdi-check left" aria-hidden="true"></i> Ajouter
             </button>
         {% endif %}
 
@@ -55,7 +55,7 @@
                     data-dancer="{{ dancer.id }}" data-status="0"
                     aria-label="Retirer {{ dancer.firstname }} {{ dancer.lastname }} des présents"
             >
-                <i class="material-icons left" aria-hidden="true">close</i> Retirer
+                <i class="mdi mdi-close left" aria-hidden="true"></i> Retirer
             </button>
         {% endif %}
     </li>
