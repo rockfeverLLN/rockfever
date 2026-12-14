@@ -15,12 +15,14 @@ class PhotoUpload extends Upload
 
     protected $path = __DIR__ . '/../../storage/photos';
 
-    // Strip phone metadata (including GPS) before making any copies of the album photo.
+    // Strip EXIF metadata (including GPS) losslessly for upright JPEGs while keeping full-resolution originals.
     protected bool $stripExif = true;
 
-    protected $maxSize = 2400;
+    protected $maxSize = null;
 
     protected $widths = [480, 960, 1600];
+
+    protected int $copyQuality = 85;
 
     public function getPath() : string
     {

@@ -26,6 +26,11 @@ class Upload
      */
     protected $widths = [];
 
+    /**
+     * JPEG quality used for the resized copies in sizes/
+     */
+    protected int $copyQuality = 80;
+
     public function __construct(?string $path = null)
     {
         if ($path) {
@@ -162,7 +167,7 @@ class Upload
             foreach ($missing as $size) {
                 $copy = $this->resize($image, $size, max(1, (int) round($height * $size / $width)), false);
                 imageinterlace($copy, true);
-                imagejpeg($copy, self::getResizedPath($targetPath, $size), 80);
+                imagejpeg($copy, self::getResizedPath($targetPath, $size), $this->copyQuality);
             }
         } catch (\Throwable $e) {
             // Pages fall back to the original image
@@ -291,8 +296,15 @@ class Upload
         [$width, $height] = getimagesize($path) ?: [0, 0];
         $shrink = $this->maxSize && max($width, $height) > $this->maxSize;
         if (!$shrink) {
-            // Avoid another lossy encode for photos the browser has already resized.
-            $exif = $this->stripExif && function_exists('exif_read_data') ? @exif_read_data($path) : false;
+            if (!$this->stripExif) {
+                return;
+            }
+            $exif = function_exists('exif_read_data') ? @exif_read_data($path) : false;
+            $orientation = is_array($exif) ? (int) ($exif['Orientation'] ?? 1) : 1;
+            // Upright JPEGs: drop EXIF/XMP/COM segments without re-encoding the image pixels.
+            if (in_array($extension, ['jpg', 'jpeg']) && $orientation <= 1 && $this->stripJpegMetadata($path)) {
+                return;
+            }
             if (!$exif || !array_intersect(['Orientation', 'GPSLatitude', 'Make', 'DateTimeOriginal'], array_keys($exif))) {
                 return;
             }
@@ -314,7 +326,7 @@ class Upload
                     $extension === 'png' || $extension === 'webp'
                 );
             }
-            $quality = $shrink ? 80 : 85;
+            $quality = $shrink ? 80 : 95;
             $saved = match ($extension) {
                 'png' => imagepng($image, $tmp),
                 'webp' => imagewebp($image, $tmp, $quality),
@@ -330,5 +342,87 @@ class Upload
                 unlink($tmp);
             }
         }
+    }
+
+    /**
+     * Strips EXIF, XMP and comment segments from a JPEG without re-encoding its pixels (keeps ICC profiles intact).
+     * Returns false if the file isn't a well-formed JPEG, so the caller can fall back to GD.
+     */
+    private function stripJpegMetadata(string $path): bool
+    {
+        $data = @file_get_contents($path);
+        if ($data === false || strlen($data) < 4 || substr($data, 0, 2) !== "\xFF\xD8") {
+            return false;
+        }
+        $len = strlen($data);
+        $pos = 2;
+        $out = "\xFF\xD8";
+        $stripped = false;
+        $foundSos = false;
+        while ($pos < $len) {
+            if (ord($data[$pos]) !== 0xFF) {
+                return false;
+            }
+            $markerStart = $pos;
+            while ($pos < $len && ord($data[$pos]) === 0xFF) {
+                $pos++;
+            }
+            if ($pos >= $len) {
+                return false;
+            }
+            $marker = ord($data[$pos]);
+            $pos++;
+            if ($marker === 0xDA) {
+                // Start of Scan: copy the rest of the file verbatim (compressed image data + EOI).
+                $out .= substr($data, $markerStart);
+                $foundSos = true;
+                break;
+            }
+            if ($marker === 0xD9) {
+                $out .= "\xFF\xD9";
+                break;
+            }
+            if ($marker === 0x00 || $marker === 0x01 || ($marker >= 0xD0 && $marker <= 0xD8)) {
+                $out .= "\xFF" . chr($marker);
+                continue;
+            }
+            if ($pos + 2 > $len) {
+                return false;
+            }
+            $segmentLength = (ord($data[$pos]) << 8) | ord($data[$pos + 1]);
+            if ($segmentLength < 2 || $pos + $segmentLength > $len) {
+                return false;
+            }
+            $payload = substr($data, $pos + 2, $segmentLength - 2);
+            $drop = $marker === 0xFE
+                || ($marker === 0xE1 && (
+                    str_starts_with($payload, "Exif\0\0")
+                    || str_starts_with($payload, "http://ns.adobe.com/xap/1.0/\0")
+                    || str_starts_with($payload, "http://ns.adobe.com/xmp/extension/\0")
+                ));
+            if ($drop) {
+                $stripped = true;
+            } else {
+                $out .= "\xFF" . chr($marker) . substr($data, $pos, $segmentLength);
+            }
+            $pos += $segmentLength;
+        }
+        if (!$foundSos) {
+            return false;
+        }
+        if (!$stripped) {
+            return true;
+        }
+        $tmp = "$path.tmp";
+        try {
+            if (@file_put_contents($tmp, $out) === strlen($out)) {
+                return @rename($tmp, $path);
+            }
+        } finally {
+            if (is_file($tmp)) {
+                @unlink($tmp);
+            }
+        }
+        return false;
     }
 }
