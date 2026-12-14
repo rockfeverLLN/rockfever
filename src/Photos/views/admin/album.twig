@@ -38,7 +38,7 @@
                         <label class="photos-drop" id="photos-drop">
                             <i class="mdi mdi-cloud-upload" aria-hidden="true"></i>
                             Glisse tes photos ici, ou clique pour les choisir
-                            <br><small>JPEG, PNG ou WebP. Elles sont réduites à 2400 pixels et la position GPS est retirée.</small>
+                            <br><small>JPEG, PNG ou WebP, en pleine résolution (la position GPS est retirée).</small>
                             <input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp" multiple>
                         </label>
                         <noscript><button class="btn koamaru" style="margin-top: 12px">Envoyer</button></noscript>
@@ -278,35 +278,13 @@
                 });
             }
 
-            // Upload: one photo per request, made smaller in the browser first (quicker, under the server's size
-            // limit, and the canvas drops the GPS position). The server makes them smaller too, for the no-script form
+            // Upload: one photo per request at full resolution (so no request hits the server's batch size limit).
+            // The server strips EXIF/GPS losslessly and generates the smaller copies and JPEG XL files.
             var uploadForm = document.getElementById('photos-upload');
             var drop = document.getElementById('photos-drop');
             var input = uploadForm.querySelector('input[type="file"]');
             var section = document.getElementById('photos-section');
             var progress = document.getElementById('photos-progress');
-            var MAX = 2400;
-
-            function shrink(file) {
-                if (!window.createImageBitmap) {
-                    return Promise.resolve(file);
-                }
-                return createImageBitmap(file, {imageOrientation: 'from-image'}).then(function (bitmap) {
-                    var scale = Math.min(1, MAX / Math.max(bitmap.width, bitmap.height));
-                    var canvas = document.createElement('canvas');
-                    canvas.width = Math.round(bitmap.width * scale);
-                    canvas.height = Math.round(bitmap.height * scale);
-                    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-                    return new Promise(function (resolve) {
-                        canvas.toBlob(function (blob) {
-                            resolve(blob ? new File([blob], file.name.replace(/\.[^.]*$/, '') + '.jpg', {type: 'image/jpeg'}) : file);
-                        }, 'image/jpeg', 0.88);
-                    });
-                }).catch(function () {
-                    // A format the browser can't read: the server says if it can't either
-                    return file;
-                });
-            }
 
             function upload(files) {
                 files = Array.prototype.slice.call(files);
@@ -331,10 +309,8 @@
                 step();
                 files.reduce(function (previous, file) {
                     return previous.then(function () {
-                        return shrink(file);
-                    }).then(function (photo) {
                         var data = new FormData();
-                        data.append('photos[]', photo, photo.name);
+                        data.append('photos[]', file, file.name);
                         data.append('section', section.value);
                         return fetch(uploadForm.action, {method: 'POST', body: data, headers: {'Accept': 'application/json'}, credentials: 'same-origin'});
                     }).then(function (response) {
