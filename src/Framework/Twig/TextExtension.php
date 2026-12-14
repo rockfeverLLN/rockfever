@@ -19,6 +19,12 @@ class TextExtension extends \Twig\Extension\AbstractExtension
      */
     private $upload;
 
+    /**
+     * Slugs already assigned during this request (slug => real source path), so two different images never collide
+     * @var array<string, string>
+     */
+    private array $usedSlugs = [];
+
     public function __construct(?Upload $upload = null)
     {
         $this->upload = $upload;
@@ -157,24 +163,34 @@ class TextExtension extends \Twig\Extension\AbstractExtension
 
     /**
      * Adds loading="lazy" to the <img> tags of an HTML string, except the first $eager ones,
-     * and a srcset of the smaller copies made by Upload::generateWidths when they exist
+     * publishes clean slug-named static copies for about images, adds responsive srcset/sizes,
+     * and wraps images with JPEG XL copies in <picture><source type="image/jxl">
      * @param string|null $content
      * @param int $eager
      * @param string|null $sizes The width the images are shown at, as a sizes attribute, when not the home column's
+     * @param string|null $label Human-readable label (e.g. section or staff member title) used to name published images
      * @return string
      */
-    public function lazyImages(?string $content, int $eager = 0, ?string $sizes = null) : string
+    public function lazyImages(?string $content, int $eager = 0, ?string $sizes = null, ?string $label = null) : string
     {
         if (is_null($content)) {
             return '';
         }
         $count = 0;
-        return preg_replace_callback('/<img\b[^>]*>/i', function ($match) use (&$count, $eager, $sizes) {
-            $tag = $this->addSrcset($this->cleanSrc($this->pastedToFile($match[0])), $sizes);
-            if (preg_match('/\bloading=/i', $tag) || $count++ < $eager) {
-                return $tag;
+        return preg_replace_callback('/(<picture\b[^>]*>.*?<\/picture>)|(<img\b[^>]*>)/is', function ($match) use (&$count, $eager, $sizes, $label) {
+            if ($match[1] !== '') {
+                return $match[0];
             }
-            return substr_replace($this->addAspectRatio($tag), '<img loading="lazy" decoding="async"', 0, 4);
+            $tag = $this->cleanSrc($this->pastedToFile($match[2]));
+            [$tag, $jxlSrcset, $jxlSizes] = $this->optimizeImage($tag, $sizes, $label);
+            if (!preg_match('/\bloading=/i', $tag) && $count++ >= $eager) {
+                $tag = substr_replace($this->addAspectRatio($tag), '<img loading="lazy" decoding="async"', 0, 4);
+            }
+            if ($jxlSrcset !== null) {
+                $sizesAttr = $jxlSizes !== null ? sprintf(' sizes="%s"', $jxlSizes) : '';
+                return sprintf('<picture><source srcset="%s"%s type="image/jxl">%s</picture>', $jxlSrcset, $sizesAttr, $tag);
+            }
+            return $tag;
         }, $content);
     }
 
@@ -293,52 +309,179 @@ class TextExtension extends \Twig\Extension\AbstractExtension
     }
 
     /**
-     * Lets the browser download a copy of the image that fits its displayed width instead of the full photo.
-     * Only for images with a width attribute: without one, the srcset would change their displayed size
+     * Publishes clean slug-named static files for about images (zero extra disk space via hardlinks, atomic updates,
+     * versioned with ?v= for immutable caching), adds responsive srcset/sizes when a width attribute is present,
+     * and collects matching JPEG XL sources for <picture><source type="image/jxl">.
+     * @return array{0: string, 1: ?string, 2: ?string} [imgTag, jxlSrcset, jxlSizes]
      */
-    private function addSrcset(string $tag, ?string $sizes = null) : string
+    private function optimizeImage(string $tag, ?string $sizes = null, ?string $label = null) : array
     {
         if (preg_match('/\bsrcset=/i', $tag)
-            || !preg_match('/\swidth=["\']?(\d+)/i', $tag, $width)
             // Images of this site only: /images/..., ../../images/... (what the editor inserts) or https://rockfever.be/images/...
             || !preg_match('/\ssrc=(["\'])(?:https?:\/\/(?:www\.)?rockfever\.be)?[.\/]*images\/([^"\'?#]+)\1/i', $tag, $src)
         ) {
-            return $tag;
+            return [$tag, null, null];
         }
         $path = rawurldecode($src[2]);
         $file = dirname(__DIR__, 3) . '/www/images/' . $path;
         if (str_contains($path, '..') || !is_file($file)) {
-            return $tag;
+            return [$tag, null, null];
         }
-        $url = fn (string $path) => self::imageUrl($path);
+
+        $isAbout = str_starts_with($path, 'about/') && !str_starts_with($path, 'about/media/');
+        $slug = $isAbout ? $this->resolveSlug($label, $tag, $file) : null;
+
+        $origExt = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        if ($origExt === 'jpeg') {
+            $origExt = 'jpg';
+        }
+        $origUrl = $slug !== null ? ($this->publishMedia($file, "$slug.$origExt") ?? self::imageUrl($path)) : self::imageUrl($path);
+        if ($slug !== null && $origUrl !== self::imageUrl($path)) {
+            $tag = preg_replace_callback(
+                '/(\ssrc=)(["\'])[^"\']+\2/i',
+                fn ($m) => $m[1] . $m[2] . $origUrl . $m[2],
+                $tag,
+                1
+            ) ?? $tag;
+        }
+
+        $origJxl = Upload::getJxlPath($file);
+        $origJxlUrl = null;
+        if (is_file($origJxl)) {
+            $origJxlUrl = $slug !== null
+                ? ($this->publishMedia($origJxl, "$slug.jxl") ?? self::imageUrl($path . '.jxl'))
+                : self::imageUrl($path . '.jxl');
+        }
+
+        // Only add srcset for images with a width attribute: without one, the srcset would change their displayed size
+        if (!preg_match('/\swidth=["\']?(\d+)/i', $tag, $width)) {
+            return [$tag, $origJxlUrl, null];
+        }
+
         $candidates = [];
+        $jxlCandidates = [];
         $info = pathinfo($file);
         $pattern = preg_replace('/[*?\[\]\\\\]/', '\\\\$0', $info['dirname'] . '/sizes/' . $info['filename']) . '-*.jpg';
         foreach (glob($pattern) ?: [] as $copy) {
             $size = substr(pathinfo($copy, PATHINFO_FILENAME), strlen($info['filename']) + 1);
-            if (ctype_digit($size)) {
-                $candidates[(int) $size] = $url(dirname($path) . '/sizes/' . basename($copy)) . ' ' . $size . 'w';
+            if (!ctype_digit($size)) {
+                continue;
+            }
+            $w = (int) $size;
+            $copyRelPath = dirname($path) . '/sizes/' . basename($copy);
+            $copyUrl = $slug !== null
+                ? ($this->publishMedia($copy, "$slug-$size.jpg") ?? self::imageUrl($copyRelPath))
+                : self::imageUrl($copyRelPath);
+            $candidates[$w] = $copyUrl . ' ' . $size . 'w';
+
+            $copyJxl = Upload::getJxlPath($copy);
+            if (is_file($copyJxl)) {
+                $copyJxlUrl = $slug !== null
+                    ? ($this->publishMedia($copyJxl, "$slug-$size.jxl") ?? self::imageUrl($copyRelPath . '.jxl'))
+                    : self::imageUrl($copyRelPath . '.jxl');
+                $jxlCandidates[$w] = $copyJxlUrl . ' ' . $size . 'w';
             }
         }
+
         if (!$candidates) {
             $this->makeCopies($file);
-            return $tag;
+            return [$tag, $origJxlUrl, null];
         }
+
         ksort($candidates);
         [$originalWidth] = getimagesize($file) ?: [0];
         if ($originalWidth > max(array_keys($candidates))) {
-            $candidates[$originalWidth] = $url($path) . ' ' . $originalWidth . 'w';
+            $candidates[$originalWidth] = $origUrl . ' ' . $originalWidth . 'w';
+            if ($origJxlUrl !== null) {
+                $jxlCandidates[$originalWidth] = $origJxlUrl . ' ' . $originalWidth . 'w';
+            }
         }
-        return substr_replace(
+
+        $resolvedSizes = $sizes ?? self::columnSizes((int) $width[1]);
+        $tag = substr_replace(
             $tag,
-            sprintf(
-                '<img srcset="%s" sizes="%s"',
-                implode(', ', $candidates),
-                $sizes ?? self::columnSizes((int) $width[1])
-            ),
+            sprintf('<img srcset="%s" sizes="%s"', implode(', ', $candidates), $resolvedSizes),
             0,
             4
         );
+
+        // Emit <source type="image/jxl"> only when every width has a JXL copy so small screens never download a larger size
+        if (count($jxlCandidates) === count($candidates)) {
+            ksort($jxlCandidates);
+            return [$tag, implode(', ', $jxlCandidates), $resolvedSizes];
+        }
+
+        return [$tag, null, null];
+    }
+
+    /**
+     * Publishes $source under www/images/about/media/$destName via an atomic hardlink (falling back to copy),
+     * returning its cache-busted URL. Uses a single stat() call so steady-state page renders do zero file reads.
+     */
+    private function publishMedia(string $source, string $destName) : ?string
+    {
+        $srcStat = @stat($source);
+        if ($srcStat === false) {
+            return null;
+        }
+        $mediaDir = dirname(__DIR__, 3) . '/www/images/about/media';
+        if (!is_dir($mediaDir) && !@mkdir($mediaDir, 0755, true)) {
+            return null;
+        }
+        $dest = $mediaDir . '/' . $destName;
+        $destStat = @stat($dest);
+        $upToDate = $destStat !== false
+            && ($destStat['ino'] === $srcStat['ino']
+                || ($destStat['size'] === $srcStat['size'] && $destStat['mtime'] === $srcStat['mtime']));
+        if (!$upToDate) {
+            $tmp = $dest . '.' . bin2hex(random_bytes(4)) . '.tmp';
+            if (!@link($source, $tmp)) {
+                if (!@copy($source, $tmp)) {
+                    @unlink($tmp);
+                    return null;
+                }
+                @touch($tmp, $srcStat['mtime']);
+            }
+            if (!@rename($tmp, $dest)) {
+                @unlink($tmp);
+                return null;
+            }
+        }
+        $version = sprintf('%08x', crc32(basename($source) . ':' . $srcStat['size'] . ':' . $srcStat['mtime']));
+        return '/images/about/media/' . $destName . '?v=' . $version;
+    }
+
+    private function resolveSlug(?string $label, string $tag, string $file) : string
+    {
+        $raw = trim((string) $label);
+        if ($raw === '' && preg_match('/\salt=(["\'])(.*?)\1/is', $tag, $alt)) {
+            $raw = trim(html_entity_decode($alt[2], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        }
+        if ($raw === '') {
+            $raw = pathinfo($file, PATHINFO_FILENAME);
+        }
+        $base = self::slugify($raw);
+        $key = realpath($file) ?: $file;
+        $slug = $base;
+        for ($i = 2; isset($this->usedSlugs[$slug]) && $this->usedSlugs[$slug] !== $key; $i++) {
+            $slug = "$base-$i";
+        }
+        $this->usedSlugs[$slug] = $key;
+        return $slug;
+    }
+
+    private static function slugify(string $text) : string
+    {
+        $text = strtr(mb_strtolower(trim($text)), [
+            'à' => 'a', 'â' => 'a', 'ä' => 'a', 'á' => 'a', 'ç' => 'c', 'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e',
+            'î' => 'i', 'ï' => 'i', 'í' => 'i', 'ô' => 'o', 'ö' => 'o', 'ó' => 'o', 'ù' => 'u', 'û' => 'u', 'ü' => 'u',
+            'ú' => 'u', 'ÿ' => 'y', 'ñ' => 'n', 'œ' => 'oe', 'æ' => 'ae'
+        ]);
+        $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', $text), '-');
+        if (strlen($slug) > 80) {
+            $slug = rtrim(substr($slug, 0, 80), '-');
+        }
+        return $slug !== '' ? $slug : 'image';
     }
 
     /**

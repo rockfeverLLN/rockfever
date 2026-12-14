@@ -32,6 +32,8 @@ Thumbs.db
 
 # Images pasted into the About sections, saved as files when a page shows them (TextExtension::pastedToFile)
 /www/images/about/pasted/
+# Clean slug-named hardlinks for About images, published at render time (TextExtension::publishMedia)
+/www/images/about/media/
 
 # The JPEG XL encoder, downloaded by deploy.yml
 /bin/cjxl

@@ -41,8 +41,12 @@ class AboutGalleryAction extends FormAction
     public function index(Request $request): string
     {
         $folder = dirname(dirname(dirname(__DIR__))) . "/www/images/about";
-        // Only the images: not ., .. or the sizes/ folder of smaller copies
-        $images = array_filter(scandir($folder), fn ($image) => is_file("$folder/$image"));
+        // Only source images: not ., .., subfolders (sizes/, pasted/, media/) or generated .jxl/.nojxl sidecars
+        $images = array_values(array_filter(scandir($folder) ?: [], function (string $image) use ($folder): bool {
+            return is_file("$folder/$image")
+                && in_array(strtolower(pathinfo($image, PATHINFO_EXTENSION)), AboutUpload::EXTENSIONS, true);
+        }));
+        natcasesort($images);
         return $this->renderer->render($this->viewPath . '/index', compact("images"));
     }
 
@@ -50,7 +54,9 @@ class AboutGalleryAction extends FormAction
     {
         $validator = $this->getValidator($request);
         if ($validator->isValid()) {
-            $image = $this->aboutUpload->upload($request->getUploadedFiles()['image']);
+            $body = $request->getParsedBody();
+            $name = is_array($body) ? trim((string) ($body['name'] ?? '')) : '';
+            $image = $this->aboutUpload->upload($request->getUploadedFiles()['image'], null, $name !== '' ? $name : null);
             if ($image === null) {
                 $this->flash->error("L'image n'est pas valide");
             } else {

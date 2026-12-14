@@ -7,7 +7,7 @@
             {% for image in images %}
                 <div class="card">
                     <div class="card-image">
-                        <img src="{{ __DIR__ }}/images/about/{{ image }}" alt="{{ image }}">
+                        <img src="{{ __DIR__ }}/images/about/{{ image|url_encode }}" alt="{{ image }}" loading="lazy" decoding="async">
                         <button type="button" class="btn-floating halfway-fab waves-effect waves-light red"
                                 data-clipboard-text="{{ __DIR__ }}/images/about/{{ image }}"
                                 aria-label="Copier l'adresse de {{ image }}" title="Copier l'adresse">
@@ -31,6 +31,10 @@
         <form action="{{ path('admin.about.gallery') }}" method="post" enctype="multipart/form-data">
             <div class="modal-content">
                 <h4 id="upload-modal-title">Ajouter une image</h4>
+                <div class="input-field">
+                    <input type="text" id="image-name" name="name" placeholder=" " maxlength="80">
+                    <label for="image-name">Nom du fichier (optionnel, ex. astrid-dursel)</label>
+                </div>
                 <div class="input-field">
                     <input type="file" name="image" class="native-file-input" aria-label="Image à ajouter">
                 </div>
