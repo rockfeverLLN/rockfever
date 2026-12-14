@@ -478,9 +478,16 @@ nav.photos-crumbs a:hover {
 .photos-download-all {
     flex: none;
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
     padding: 8px;
     color: #d0d0d0;
     border-radius: 4px;
+}
+
+.photos-download-all .mdi {
+    font-size: 36px;
+    line-height: 1;
 }
 
 .photos-download-all:hover, .photos-download-all:focus-visible {
@@ -579,8 +586,8 @@ nav.photos-crumbs a:hover {
     justify-content: center;
     width: 48px;
     height: 46px;
-    /* The icon here rather than an <svg> in each tile: an album has hundreds of them */
-    background: #5fbf6a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15'/%3E%3C/svg%3E") center / 26px no-repeat;
+    /* Raster PNG rather than an <svg> or data:image/svg+xml so it renders even with SVG disabled (e.g. Tor Safest) */
+    background: #5fbf6a url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADQAAAA0BAMAAAA3VgbYAAAAMFBMVEX///////////////////////////////////////////////////////////////9Or7hAAAAAEHRSTlMAESIzRFVmd4iZqrvM3e7/dpUBFQAAAQpJREFUeNrllD9ugzAUh39Ayew9S+aqlZhygR6g3IAjcIR06ZjmBBFTZ9QpY9POldoxGxkzMqR/lGB+HWwMdmDrEtUDxvr8vff0sAHOaviTQZR+DaJCWjG6iw8MonIY4V8hzzTdFw662jRo/urYOWMgk0DAg2Ot8aheLlE51oiMRSbhF7xz60n4iUzimj8npYZknMs+CUi4X1R9EhCyLupeCUhInkhhpLNRSUFs0PO+0ZR0ezRd0w0ItYScpqOF7s1MZ0oZAbjo5rx/6Z5H63tVazWLvz4AbS5P0EYTczECHm30boqvS7FathfIm0bcNosZnfFt9o1d9NQGf7DJTgVWzxurjLfyPH5mv1hxkBEV2CeoAAAAAElFTkSuQmCC") center / 26px no-repeat;
     border-radius: 6px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
     opacity: 0;

@@ -1,3 +1,2 @@
-# Build-time only. Brotli lets fontTools read and write WOFF2.
-fonttools==4.69.1
-brotli==1.2.1
+# Build-time only. Rasterizes @mdi/font glyphs into the PNG icon sprite (www/images/icons.png).
+pillow==13.0.0

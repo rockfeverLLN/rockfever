@@ -44,8 +44,8 @@ class PagerFantaExtension extends \Twig\Extension\AbstractExtension
             $queryArgs['p'] = $page;
             return $this->router->generateUri($route, $routerParams, $queryArgs);
         }, [
-            'prev_message'      => '<i class="material-icons">chevron_left</i>',
-            'next_message'          => '<i class="material-icons">chevron_right</i>',
+            'prev_message'      => '<i class="mdi mdi-chevron-left" aria-hidden="true"></i>',
+            'next_message'          => '<i class="mdi mdi-chevron-right" aria-hidden="true"></i>',
             'css_container_class'   => 'pagination center',
             'css_prev_class'        => '',
             'css_next_class'        => ''

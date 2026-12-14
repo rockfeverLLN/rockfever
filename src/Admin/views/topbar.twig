@@ -3,7 +3,7 @@
     <div class="nav-wrapper container">
         <a href="{{ path(isPhotographer() ? 'admin.photos.index' : 'admin.dashboard') }}" class="brand-logo">Administration</a>
         <button type="button" commandfor="sidenav" command="show-modal" class="sidenav-trigger" aria-label="Menu" aria-controls="sidenav">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
+            <i class="mdi mdi-menu" aria-hidden="true"></i>
         </button>
         <ul class="right hide-on-med-and-down">
             {#- The photographers' login only opens the photos (App\Photos\PhotographerMiddleware) #}

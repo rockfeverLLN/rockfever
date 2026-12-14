@@ -64,7 +64,7 @@ class AboutGalleryAction extends FormAction
                 $this->flash->success(
                     '<button type="button" class="btn-floating right waves-effect waves-light red" aria-label="Copier l’adresse" ' .
                     'data-clipboard-text="/images/about/'.$image.'">' .
-                    '<i class="material-icons">content_copy</i>' .
+                    '<i class="mdi mdi-content-copy" aria-hidden="true"></i>' .
                     '</button>' .
                     $this->messages['edit'] . "/images/about/" . $image
                 );

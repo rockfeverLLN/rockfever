@@ -10,10 +10,10 @@
                     </div>
                     <div class="col s12 m4">
                         <a href="{{ path('admin.events.participants',{id:event.id}) }}" class="go-to-list">
-                            <i class="material-icons left" aria-hidden="true">computer</i>
+                            <i class="mdi mdi-laptop left" aria-hidden="true"></i>
                             <strong>Liste électronique</strong><br>
                             <span>Gérer les inscriptions</span>
-                            <i class="material-icons right" aria-hidden="true">chevron_right</i>
+                            <i class="mdi mdi-chevron-right right" aria-hidden="true"></i>
                         </a>
                     </div>
                 </div>
@@ -22,11 +22,11 @@
                 <div class="row stat-grid">
                     <div class="col s6">
                         <div class="card card-statistics green white-text" style="anchor-name: --stat-present">
-                            <i class="material-icons stat-back" aria-hidden="true">done</i>
+                            <i class="mdi mdi-check stat-back" aria-hidden="true"></i>
                             <span class="stat">{{ here + vip + improvised }}</span>
                             <button type="button" class="activator card-reveal-trigger" popovertarget="stat-reveal-present" aria-label="Personnes présentes : voir les pourcentages">Personnes présentes</button>
                             <div id="stat-reveal-present" popover class="card-reveal green white-text" style="position-anchor: --stat-present">
-                                <button type="button" class="card-title card-reveal-close" popovertarget="stat-reveal-present" popovertargetaction="hide" aria-label="Fermer les pourcentages">Pourcentages <i class="material-icons right" aria-hidden="true">close</i></button>
+                                <button type="button" class="card-title card-reveal-close" popovertarget="stat-reveal-present" popovertargetaction="hide" aria-label="Fermer les pourcentages">Pourcentages <i class="mdi mdi-close right" aria-hidden="true"></i></button>
                                 <p style="margin-top: 3px">
                                     {% if (vip+here+improvised) == 0 %}
                                         0 % pré-inscrits <br>
@@ -44,11 +44,11 @@
 
                     <div class="col s6">
                         <div class="card card-statistics koamaru white-text" style="anchor-name: --stat-revenue">
-                            <i class="material-icons stat-back" aria-hidden="true">attach_money</i>
+                            <i class="mdi mdi-currency-usd stat-back" aria-hidden="true"></i>
                             <span class="stat">{{ improvised * 3 + here * 2 }}<span class="sr-only"> €</span></span>
                             <button type="button" class="activator card-reveal-trigger" popovertarget="stat-reveal-revenue" aria-label="Revenus estimés : voir les détails">Revenus estimés</button>
                             <div id="stat-reveal-revenue" popover class="card-reveal koamaru white-text" style="position-anchor: --stat-revenue">
-                                <button type="button" class="card-title card-reveal-close" popovertarget="stat-reveal-revenue" popovertargetaction="hide" aria-label="Fermer les détails">Détails <i class="material-icons right" aria-hidden="true">close</i></button>
+                                <button type="button" class="card-title card-reveal-close" popovertarget="stat-reveal-revenue" popovertargetaction="hide" aria-label="Fermer les détails">Détails <i class="mdi mdi-close right" aria-hidden="true"></i></button>
                                 <p style="margin-top: 3px">
                                     {{ here * 2 }} € pré-inscrits <br>
                                     {{ improvised * 3 }} € improvistes
@@ -59,7 +59,7 @@
 
                     <div class="col s6">
                         <div class="card card-statistics purple white-text">
-                            <i class="material-icons stat-back" aria-hidden="true">add</i>
+                            <i class="mdi mdi-plus stat-back" aria-hidden="true"></i>
                             <span class="stat">{{ improvised }}</span>
                             <p>Venues improvisées</p>
                         </div>
@@ -67,7 +67,7 @@
 
                     <div class="col s6">
                         <div class="card card-statistics orange white-text">
-                            <i class="material-icons stat-back" aria-hidden="true">star</i>
+                            <i class="mdi mdi-star stat-back" aria-hidden="true"></i>
                             <span class="stat">{{ vip }}</span>
                             <p>Participants VIP</p>
                         </div>
@@ -81,17 +81,17 @@
                         <p style="margin-bottom: 0">Choisissez le type de liste que vous voulez imprimer</p>
                     </div>
                     <a href="{{ path('admin.events.participants.print',{id:event.id}) }}?type=registered" class="collection-item avatar grey-text text-darken-4">
-                        <i class="material-icons circle" aria-hidden="true">list</i>
+                        <i class="mdi mdi-format-list-bulleted circle" aria-hidden="true"></i>
                         <strong class="title">Liste des personnes pré-inscrites</strong>
                         <p>Pour version papier pour l'événement</p>
                     </a>
                     <a href="{{ path('admin.events.participants.print',{id:event.id}) }}?type=attendees" class="collection-item avatar">
-                        <i class="material-icons circle green" aria-hidden="true">check</i>
+                        <i class="mdi mdi-check circle green" aria-hidden="true"></i>
                         <strong class="title">Liste des personnes présentes</strong>
                         <p>Pour version papier après événement</p>
                     </a>
                     <a href="{{ path('admin.events.participants.print',{id:event.id}) }}?type=all" class="collection-item avatar">
-                        <i class="material-icons circle red" aria-hidden="true">cloud_download</i>
+                        <i class="mdi mdi-cloud-download circle red" aria-hidden="true"></i>
                         <strong class="title">Liste avec toutes les infos</strong>
                         <p>(Status, nom, prénom et heure d'arrivée si présent)</p>
                     </a>

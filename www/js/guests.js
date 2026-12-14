@@ -52,9 +52,8 @@
         element.setAttribute('role', options.alert ? 'alert' : 'status');
         if (options.icon) {
             var icon = document.createElement('i');
-            icon.className = 'material-icons left';
+            icon.className = 'mdi ' + options.icon + ' left';
             icon.setAttribute('aria-hidden', 'true');
-            icon.textContent = options.icon;
             element.appendChild(icon);
         }
         var body = document.createElement('span');
@@ -339,7 +338,7 @@
             event_id: list.dataset.event
         }).then(function (data) {
             if (data === 'OK') {
-                toast(firstname + ' ' + lastname + ' ajouté !', {icon: 'check'});
+                toast(firstname + ' ' + lastname + ' ajouté !', {icon: 'mdi-check'});
                 loadList();
             } else if (data === 'ALREADY') {
                 toast(firstname + ' ' + lastname + ' figurait déjà dans la liste', {alert: true});
