@@ -4,7 +4,10 @@
 
 {% block head %}
     {% include '@photos/head.twig' %}
-    <noscript><style>.photos-tile img[data-src] { display: none; }</style></noscript>
+    <noscript><style>
+        .photos-tile img[data-src] { display: none; }
+        .photos-tile .photos-tile-download { background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADQAAAA0BAMAAAA3VgbYAAAAMFBMVEX///////////////////////////////////////////////////////////////9Or7hAAAAAEHRSTlMAESIzRFVmd4iZqrvM3e7/dpUBFQAAAQpJREFUeNrllD9ugzAUh39Ayew9S+aqlZhygR6g3IAjcIR06ZjmBBFTZ9QpY9POldoxGxkzMqR/lGB+HWwMdmDrEtUDxvr8vff0sAHOaviTQZR+DaJCWjG6iw8MonIY4V8hzzTdFw662jRo/urYOWMgk0DAg2Ot8aheLlE51oiMRSbhF7xz60n4iUzimj8npYZknMs+CUi4X1R9EhCyLupeCUhInkhhpLNRSUFs0PO+0ZR0ezRd0w0ItYScpqOF7s1MZ0oZAbjo5rx/6Z5H63tVazWLvz4AbS5P0EYTczECHm30boqvS7FathfIm0bcNosZnfFt9o1d9NQGf7DJTgVWzxurjLfyPH5mv1hxkBEV2CeoAAAAAElFTkSuQmCC"); }
+    </style></noscript>
     <script src="{{ asset('/js/photos.js') }}" defer nonce="{{ csp_nonce }}"></script>
 {% endblock %}
 

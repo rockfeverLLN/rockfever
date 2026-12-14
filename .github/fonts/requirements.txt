@@ -1,2 +1,3 @@
-# Build-time only. Rasterizes @mdi/font glyphs into the PNG icon sprite (www/images/icons.png).
+# Build-time only. Extracts vector paths (fonttools) and rasterizes PNG fallbacks (pillow) from @mdi/font.
+fonttools==4.69.1
 pillow==13.0.0
