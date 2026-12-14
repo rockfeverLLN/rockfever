@@ -1901,6 +1901,14 @@ table tbody tr td .input-field {
     font-size: 14px;
 }
 
+.page-footer .footer-copyright .container {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 24px;
+}
+
 .call-to-action {
     max-width: 620px;
     margin: 28px auto 24px auto;
@@ -2539,12 +2547,6 @@ table tbody tr td .input-field {
 
     .event-links {
         padding: 0 20px 48px 20px;
-    }
-
-    .page-footer .footer-copyright .right {
-        float: none !important;
-        display: block;
-        margin-top: 6px;
     }
 }
 
@@ -3251,7 +3253,7 @@ a.event-list-stat:hover, a.event-list-stat:focus-visible {
 
     .site > header, .site > nav, .site [role="navigation"], .site .skip-link, .site .parallax, .site .parallax-container::before,
     .site .next-event-actions, .site .calendar-subscribe, .site .soiree-actions, .site .footer-social,
-    .site .page-footer .footer-copyright .right, .site .rich-text h2::after, .site .staff-card h3::after,
+    .site .page-footer .footer-copyright .footer-credit, .site .rich-text h2::after, .site .staff-card h3::after,
     .site .soiree-page .calendar-semester::after, .site .soiree-facts .mdi {
         display: none !important;
     }
