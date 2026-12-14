@@ -519,37 +519,43 @@ nav.photos-crumbs a:hover {
     text-decoration-thickness: 1px;
 }
 
-/* Justified rows: photos flow left to right, each shown whole at the same row height */
+/* Row-major masonry: photos flow left to right in equal columns, each shown whole.
+   Starts as a dense CSS grid (portraits span two rows); photos.js packs each tile to its exact height */
 .photos-grid {
-    --row-height: clamp(170px, 19vw, 300px);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 24px;
-    margin: 0;
-    padding: 56px 0 0;
+    --cols: 4;
+    --gap: 24px;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    grid-auto-flow: row dense;
+    align-items: start;
+    gap: var(--gap);
+    margin: 56px 0 0;
+    padding: 0;
     list-style: none;
 }
 
-/* Keeps the last row at the same height instead of stretching a few photos across the full width */
-.photos-grid::after {
-    content: '';
-    flex: 999999 0 0px;
+.photos-grid.is-masonry {
+    position: relative;
+    display: block;
 }
 
 .photos-tile {
     position: relative;
-    flex: calc(var(--ratio, 1.5) * 100) 1 calc(var(--row-height) * var(--ratio, 1.5));
-    min-width: 0;
-    max-width: 100%;
+    background: #161616;
+}
+
+.photos-tile-portrait {
+    grid-row: span 2;
+}
+
+.photos-grid.is-masonry .photos-tile {
+    position: absolute;
+    top: 0;
+    left: 0;
 }
 
 .photos-tile a {
     display: block;
-}
-
-.photos-tile > a[data-large] {
-    background: #161616;
 }
 
 /* Download button in the corner, over a shadow at the bottom of the photo. On hover or keyboard focus: phones,
@@ -650,7 +656,8 @@ nav.photos-crumbs a:hover {
 
 @media (max-width: 1100px) {
     .photos-grid {
-        gap: 16px;
+        --cols: 3;
+        --gap: 16px;
     }
 }
 
@@ -690,9 +697,9 @@ nav.photos-crumbs a:hover {
     }
 
     .photos-grid {
-        --row-height: 150px;
-        gap: 8px;
-        padding-top: 16px;
+        --cols: 2;
+        --gap: 8px;
+        margin-top: 16px;
     }
 
     .photos-albums {
@@ -935,6 +942,18 @@ nav.photos-crumbs a:hover {
     .photos-dark > main * {
         color: inherit !important;
         border-color: #d9e2ec !important;
+    }
+
+    .photos-grid.is-masonry {
+        display: grid;
+        height: auto !important;
+    }
+
+    .photos-grid.is-masonry .photos-tile {
+        position: relative;
+        top: auto !important;
+        left: auto !important;
+        width: auto !important;
     }
 }
 

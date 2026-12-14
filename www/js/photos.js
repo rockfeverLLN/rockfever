@@ -2,6 +2,64 @@
 // next one (arrows, keyboard, swipe), downloads it, and sends a deletion request without leaving the page.
 // Without this script, each photo is a plain link to the file.
 (function () {
+    // Row-major masonry: places each photo left to right into the shortest column using its known dimensions,
+    // keeping mixed landscape and portrait photos tightly packed with no layout shift as images load
+    var grid = document.querySelector('.photos-grid');
+    if (grid) {
+        var tiles = Array.prototype.slice.call(grid.querySelectorAll('.photos-tile'));
+        var ratios = tiles.map(function (tile) {
+            var img = tile.querySelector('img');
+            var w = img ? parseFloat(img.getAttribute('width')) : 0;
+            var h = img ? parseFloat(img.getAttribute('height')) : 0;
+            return (w > 0 && h > 0) ? h / w : 2 / 3;
+        });
+        var lastKey = '';
+
+        function layout() {
+            var width = grid.clientWidth;
+            if (!width || !tiles.length) {
+                return;
+            }
+            var style = getComputedStyle(grid);
+            var cols = Math.max(1, parseInt(style.getPropertyValue('--cols'), 10) || 4);
+            var gap = parseFloat(style.getPropertyValue('--gap')) || 0;
+            var key = width + ':' + cols + ':' + gap;
+            if (key === lastKey) {
+                return;
+            }
+            lastKey = key;
+            var colWidth = (width - gap * (cols - 1)) / cols;
+            var heights = [];
+            for (var c = 0; c < cols; c++) {
+                heights.push(0);
+            }
+            for (var i = 0; i < tiles.length; i++) {
+                var col = 0;
+                for (var j = 1; j < cols; j++) {
+                    if (heights[j] < heights[col] - 0.5) {
+                        col = j;
+                    }
+                }
+                var tile = tiles[i];
+                var tileHeight = colWidth * ratios[i];
+                tile.style.width = colWidth + 'px';
+                tile.style.left = (col * (colWidth + gap)) + 'px';
+                tile.style.top = heights[col] + 'px';
+                heights[col] += tileHeight + gap;
+            }
+            var maxHeight = Math.max.apply(null, heights);
+            grid.style.height = Math.max(0, maxHeight - gap) + 'px';
+            grid.classList.add('is-masonry');
+        }
+
+        layout();
+        if (window.ResizeObserver) {
+            new ResizeObserver(layout).observe(grid);
+        } else {
+            window.addEventListener('resize', layout);
+        }
+    }
+
     // The album's photos that aren't near the screen yet have no address (album.twig): they get it as they come near
     var waiting = Array.prototype.slice.call(document.querySelectorAll('.photos-tile img[data-src]'));
     function load(photo) {
