@@ -3191,14 +3191,14 @@ a.event-list-stat:hover, a.event-list-stat:focus-visible {
     background-color: rgba(0, 0, 0, 0.05);
 }
 
-/* The canvas visible beyond the bottom of the page matches the copyright strip.
-   Keep the content background separate and leave the admin's theme alone. */
+/* Safari can sample the body behind its bottom toolbar. Keep both the canvas and
+   the light-mode body navy, with white confined to the main content. */
 @media screen {
-    html:has(> body.site) {
+    html:has(> body.site), .site {
         background-color: #022549;
     }
 
-    .site {
+    .site:not(.deep-blue):not(.photos-dark) > main {
         background-color: #fff;
     }
 
@@ -3215,6 +3215,10 @@ a.event-list-stat:hover, a.event-list-stat:focus-visible {
         --site-link: #95cdff;
         background-color: #0c1826;
         color: #edf4fb;
+    }
+
+    .site:not(.deep-blue):not(.photos-dark) > main {
+        background-color: inherit;
     }
 
     .site .rich-text h2, .site .staff-card h3, .site .calendar-semester,
