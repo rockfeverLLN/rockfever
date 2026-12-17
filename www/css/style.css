@@ -1837,11 +1837,11 @@ table tbody tr td .input-field {
 }
 
 /* Lines up with the logo and the copyright row, at a width that stays easy to read */
-.footer-social {
+.rf-footer-profiles {
     max-width: 760px;
 }
 
-.footer-social-icons {
+.rf-footer-icons {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -1850,7 +1850,7 @@ table tbody tr td .input-field {
     line-height: 1;
 }
 
-.footer-social-icons a {
+.rf-footer-icons a {
     display: inline-flex;
     align-items: center;
 }
@@ -3319,7 +3319,7 @@ a.event-list-stat:hover, a.event-list-stat:focus-visible {
     }
 
     .site > header, .site > nav, .site [role="navigation"], .site .skip-link, .site .parallax, .site .parallax-container::before,
-    .site .next-event-actions, .site .calendar-subscribe, .site .soiree-actions, .site .footer-social,
+    .site .next-event-actions, .site .calendar-subscribe, .site .soiree-actions, .site .rf-footer-profiles,
     .site .page-footer .footer-copyright .footer-credit, .site .rich-text h2::after, .site .staff-card h3::after,
     .site .soiree-page .calendar-semester::after, .site .soiree-facts .mdi {
         display: none !important;
@@ -3710,7 +3710,7 @@ a.event-list-stat:hover, a.event-list-stat:focus-visible {
 .mdi-email-outline:before { -webkit-mask-position: 0 -26em; mask-position: 0 -26em; }
 .mdi-eye:before { -webkit-mask-position: 0 -27em; mask-position: 0 -27em; }
 .mdi-eye-off:before { -webkit-mask-position: 0 -28em; mask-position: 0 -28em; }
-.mdi-facebook:before { -webkit-mask-position: 0 -29em; mask-position: 0 -29em; }
+.rf-mdi-facebook:before { -webkit-mask-position: 0 -29em; mask-position: 0 -29em; }
 .mdi-format-list-bulleted:before { -webkit-mask-position: 0 -30em; mask-position: 0 -30em; }
 .mdi-google:before { -webkit-mask-position: 0 -31em; mask-position: 0 -31em; }
 .mdi-heart:before { -webkit-mask-position: 0 -32em; mask-position: 0 -32em; }

@@ -169,6 +169,19 @@ try {
             }
         }
         await sleep(500);
+        // Fanboy's Social and Annoyance lists hide these classes, including on ordinary profile links.
+        if (ok && path === '/') {
+            const profilesVisible = await evaluate(`(() => {
+                const filters = new CSSStyleSheet();
+                filters.replaceSync('.footer-social, .mdi-facebook { display: none !important; }');
+                document.adoptedStyleSheets.push(filters);
+                const visible = ['footer h2', 'footer a[title="Facebook"] i', 'footer a[title="Instagram"] i']
+                    .every(selector => document.querySelector(selector)?.getBoundingClientRect().width > 0);
+                document.adoptedStyleSheets.pop();
+                return visible;
+            })()`);
+            if (!profilesVisible) problems.push('Content filters hide the footer heading or profile icons');
+        }
         // The public page follows a device theme change without a reload. Its canvas stays navy
         // behind the footer in both modes, including when the mobile browser shows the overscroll area.
         if (ok && path === '/') {
