@@ -3,6 +3,8 @@
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="color-scheme" content="light dark"/>
+    <meta name="theme-color" content="#072d55"/>
     <meta name="text-scale" content="scale"/>
     {#- Every script carries the page's nonce: the Content-Security-Policy blocks the others (ContentSecurityPolicyMiddleware) #}
     <script src="{{ asset('/js/script.js') }}" defer fetchpriority="low" nonce="{{ csp_nonce }}"></script>

@@ -169,6 +169,20 @@ try {
             }
         }
         await sleep(500);
+        // The public page follows a device theme change without a reload. Its canvas stays navy
+        // behind the footer in both modes, including when the mobile browser shows the overscroll area.
+        if (ok && path === '/') {
+            for (const scheme of ['dark', 'light']) {
+                await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-color-scheme', value: scheme}]});
+                const [canvas, footer, body] = await evaluate(`['html', '.footer-copyright', 'body'].map(
+                    selector => getComputedStyle(document.querySelector(selector)).backgroundColor)`);
+                if (canvas !== footer || canvas !== 'rgb(2, 37, 73)' ||
+                    body !== (scheme === 'dark' ? 'rgb(12, 24, 38)' : 'rgb(255, 255, 255)')) {
+                    problems.push(`Unexpected ${scheme} backgrounds: ${canvas}, ${footer}, ${body}`);
+                }
+            }
+            await send('Emulation.setEmulatedMedia', {features: []});
+        }
         if (ok && problems.length === 0) {
             console.log(`  ok   ${path}`);
         } else {
