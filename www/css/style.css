@@ -709,7 +709,7 @@ h6 {
 
 /* Materialize's light blue (#039be5) is too pale on white to read: this one has a 4.8:1 contrast */
 a {
-    color: #01579b;
+    color: var(--site-link, #01579b);
 }
 
 /* Darker shades of Materialize's defaults so text on them stays readable (at least 4.5:1) */
@@ -3189,6 +3189,101 @@ a.event-list-stat:hover, a.event-list-stat:focus-visible {
 
 .sidenav .logout-form button:hover {
     background-color: rgba(0, 0, 0, 0.05);
+}
+
+/* The canvas visible beyond the bottom of the page matches the copyright strip.
+   Keep the content background separate and leave the admin's theme alone. */
+@media screen {
+    html:has(> body.site) {
+        background-color: #022549;
+    }
+
+    .site {
+        background-color: #fff;
+    }
+
+    .site .footer-copyright {
+        padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+    .site {
+        --surface: #152538;
+        --line: #40546b;
+        --muted: #becddd;
+        --site-link: #95cdff;
+        background-color: #0c1826;
+        color: #edf4fb;
+    }
+
+    .site .rich-text h2, .site .staff-card h3, .site .calendar-semester,
+    .site .soirees-soon strong, .site .sidenav li > a, .site .login-title,
+    .site .login-card .input-field > label, .site .login-card .input-field > label.active {
+        color: #edf4fb;
+    }
+
+    .site .soirees-soon .mdi,
+    .site .soiree-registration, .site .password-toggle:hover {
+        color: var(--site-link);
+    }
+
+    .site .press-list time, .site .calendar-hint, .site .soiree-meta, .site .soirees-soon,
+    .site .soiree-facts strong, .site .login-subtitle, .site .password-toggle,
+    .site .signup-calendar-x, .site .signup-calendar .signup-calendar-hint,
+    .site .input-field > label {
+        color: var(--muted);
+    }
+
+    .site .home-section + .home-section, .site .home-press, .site .staff-card,
+    .site .soirees-soon, .site .soiree-facts li, .site .sidenav li + li > a {
+        border-color: var(--line);
+    }
+
+    .site .soiree, .site .login-card, .site .sidenav, .site dialog.modal.signup-calendar {
+        background-color: var(--surface);
+        border-color: var(--line);
+        color: #edf4fb;
+    }
+
+    .site .soiree-past {
+        background-color: #101e2d;
+    }
+
+    .site .soiree-next, .site .soiree-facts [data-registration-status=open] {
+        border-color: #5ed7c5;
+    }
+
+    .site .sidenav li.active > a, .site .sidenav li > a:hover,
+    .site .soiree-facts .mdi, .site .signup-calendar-icon, .site .signup-calendar-x:hover,
+    .site .signup-calendar .signup-calendar-names li, .site .btn-flat.calendar-google {
+        background-color: #223b55;
+        color: var(--site-link);
+    }
+
+    .site .btn-flat.calendar-google {
+        border-color: var(--site-link);
+    }
+
+    .site .btn-flat.calendar-google:hover, .site .btn-flat.calendar-google:focus {
+        background-color: #304e6c;
+    }
+
+    .site .login-card input[type], .site .login-card select {
+        background-color: #0c1826;
+        color: #edf4fb;
+        border-color: #8196ad;
+    }
+
+    .site .input-field input:focus:not([readonly]) + label,
+    .site .input-field textarea:focus:not([readonly]) + label {
+        color: #5ed7c5;
+    }
+
+    .site :focus-visible, .site input:focus-visible, .site select:focus-visible,
+    .site textarea:focus-visible {
+        outline-color: var(--site-link);
+    }
 }
 
 /* Printing and saving as PDF, on the public pages: their content in dark text on white, compact enough for the home
