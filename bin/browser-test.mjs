@@ -174,11 +174,12 @@ try {
         if (ok && path === '/') {
             for (const scheme of ['dark', 'light']) {
                 await send('Emulation.setEmulatedMedia', {features: [{name: 'prefers-color-scheme', value: scheme}]});
-                const [canvas, footer, body] = await evaluate(`['html', '.footer-copyright', 'body'].map(
+                const [canvas, footer, body, main] = await evaluate(`['html', '.footer-copyright', 'body', 'main'].map(
                     selector => getComputedStyle(document.querySelector(selector)).backgroundColor)`);
                 if (canvas !== footer || canvas !== 'rgb(2, 37, 73)' ||
-                    body !== (scheme === 'dark' ? 'rgb(12, 24, 38)' : 'rgb(255, 255, 255)')) {
-                    problems.push(`Unexpected ${scheme} backgrounds: ${canvas}, ${footer}, ${body}`);
+                    (scheme === 'light' && body !== footer) ||
+                    main !== (scheme === 'dark' ? 'rgb(12, 24, 38)' : 'rgb(255, 255, 255)')) {
+                    problems.push(`Unexpected ${scheme} backgrounds: ${canvas}, ${footer}, ${body}, ${main}`);
                 }
             }
             await send('Emulation.setEmulatedMedia', {features: []});
