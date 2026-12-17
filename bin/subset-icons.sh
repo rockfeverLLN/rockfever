@@ -135,7 +135,9 @@ def build_rules(icon_names, indent=''):
     for name in icon_names:
         i = index_by_name[name]
         pos = '0 0' if i == 0 else f'0 -{i}em'
-        rules.append(f'.{name}:before {{ -webkit-mask-position: {pos}; mask-position: {pos}; }}')
+        # Fanboy hides .mdi-facebook. Keep the MDI name in the prefixed class so grep still finds the glyph.
+        css_class = 'rf-mdi-facebook' if name == 'mdi-facebook' else name
+        rules.append(f'.{css_class}:before {{ -webkit-mask-position: {pos}; mask-position: {pos}; }}')
     return [indent + line if line else '' for line in rules]
 
 def replace_block(path, icon_names, indent=''):
