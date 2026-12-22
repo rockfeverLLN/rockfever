@@ -258,16 +258,16 @@
         },
         {
             "name": "league/html-to-markdown",
-            "version": "5.2.5",
+            "version": "5.2.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/html-to-markdown.git",
-                "reference": "28f003794669dd58997a480e569422f499342b0e"
+                "reference": "ef2568ed00e5d15e1bb9608a78d9d4290675f2cc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/html-to-markdown/zipball/28f003794669dd58997a480e569422f499342b0e",
-                "reference": "28f003794669dd58997a480e569422f499342b0e",
+                "url": "https://api.github.com/repos/thephpleague/html-to-markdown/zipball/ef2568ed00e5d15e1bb9608a78d9d4290675f2cc",
+                "reference": "ef2568ed00e5d15e1bb9608a78d9d4290675f2cc",
                 "shasum": ""
             },
             "require": {
@@ -324,7 +324,7 @@
             ],
             "support": {
                 "issues": "https://github.com/thephpleague/html-to-markdown/issues",
-                "source": "https://github.com/thephpleague/html-to-markdown/tree/5.2.5"
+                "source": "https://github.com/thephpleague/html-to-markdown/tree/5.2.6"
             },
             "funding": [
                 {
@@ -340,7 +340,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-16T12:23:52+00:00"
+            "time": "2026-12-18T03:45:26+00:00"
         },
         {
             "name": "nikic/fast-route",
@@ -1466,16 +1466,16 @@
         },
         {
             "name": "cakephp/collection",
-            "version": "5.4.5",
+            "version": "5.4.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/cakephp/collection.git",
-                "reference": "2b5a5d149ceefcbdc9fa1ace13c1dd3eef36fbe9"
+                "reference": "16271bd17a267919c80a51e08f34205bc22cef10"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/cakephp/collection/zipball/2b5a5d149ceefcbdc9fa1ace13c1dd3eef36fbe9",
-                "reference": "2b5a5d149ceefcbdc9fa1ace13c1dd3eef36fbe9",
+                "url": "https://api.github.com/repos/cakephp/collection/zipball/16271bd17a267919c80a51e08f34205bc22cef10",
+                "reference": "16271bd17a267919c80a51e08f34205bc22cef10",
                 "shasum": ""
             },
             "require": {
@@ -1519,7 +1519,7 @@
                 "issues": "https://github.com/cakephp/cakephp/issues",
                 "source": "https://github.com/cakephp/collection"
             },
-            "time": "2026-10-09T16:48:13+00:00"
+            "time": "2026-12-18T05:28:19+00:00"
         },
         {
             "name": "cakephp/core",
@@ -1728,16 +1728,16 @@
         },
         {
             "name": "cakephp/event",
-            "version": "5.4.5",
+            "version": "5.4.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/cakephp/event.git",
-                "reference": "6dc5fa98e26408cce41ccd7cc19c753754cc11af"
+                "reference": "0747e1e05da70a77b1459da4feb12a0122a8c874"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/cakephp/event/zipball/6dc5fa98e26408cce41ccd7cc19c753754cc11af",
-                "reference": "6dc5fa98e26408cce41ccd7cc19c753754cc11af",
+                "url": "https://api.github.com/repos/cakephp/event/zipball/0747e1e05da70a77b1459da4feb12a0122a8c874",
+                "reference": "0747e1e05da70a77b1459da4feb12a0122a8c874",
                 "shasum": ""
             },
             "require": {
@@ -1779,7 +1779,7 @@
                 "issues": "https://github.com/cakephp/cakephp/issues",
                 "source": "https://github.com/cakephp/event"
             },
-            "time": "2026-10-09T16:48:13+00:00"
+            "time": "2026-12-18T18:27:49+00:00"
         },
         {
             "name": "cakephp/utility",
