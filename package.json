@@ -3,7 +3,7 @@
     "private": true,
     "description": "The JavaScript libraries the site loads from jsDelivr, at these exact versions (Framework\\Twig\\CdnExtension builds their URLs from this file). Nothing is installed with npm: this file is only here for Dependabot to raise the versions",
     "dependencies": {
-        "chart.js": "4.6.3",
+        "chart.js": "4.6.4",
         "tinymce": "8.12.0",
         "tinymce-i18n": "26.12.21"
     }
